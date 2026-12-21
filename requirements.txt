@@ -1,8 +1,13 @@
+# Runtime. `py -m pip install -r requirements.txt` and ffmpeg on PATH is the
+# whole setup. Audited against every import in proxemix/ on 2026-12-21 — the
+# check that found Pillow missing, which a fresh clone hit the first time it
+# touched an image.
 av
 duckdb
 scipy
 numpy
 pandas
+pillow
 opencv-python-headless
 scikit-learn
 shapely
@@ -11,4 +16,8 @@ openpyxl
 fastapi
 uvicorn
 pydantic
-playwright
+
+# Development only — the browser proofs in ui_test.py drive a real Chromium
+# and nothing in proxemix/ imports it. Install with:
+#   py -m pip install playwright && py -m playwright install chromium
+# playwright

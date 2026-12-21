@@ -1,13 +1,15 @@
-# Proxemix — keyless core
+# Module reference
 
-The parts of the Proxemix pipeline (see `Body/app/outputs/hackathon tests/proximix/build spec.md`)
-that can be built and proven before the Meta SAM API key arrives: ingest (stage 1), track
+*This was the repository's original README, written while the pipeline was being built
+without an API key. It is kept because it documents every module, which is useful to
+anyone reading the source — but it is not the front door. See the README for what
+Proxemix is and what it scores.*
+
+The pipeline's stages: ingest (stage 1), track
 cleaning (stage 3), calibration (stage 4), events/metrics (stage 5), storage (stage 6), the
 fact sheet + stubbed report + mechanical verifier (stage 8), the researcher/IE exports
 (stage 9), and the demo UI (stage 10) — plus a Grand Central adapter that stands in for SAM's
 track output so every later stage has real data to run against.
-
-No SAM key is used or required by anything in this folder.
 
 ## Setup
 

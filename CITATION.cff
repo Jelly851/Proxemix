@@ -1,0 +1,29 @@
+# This file puts a "Cite this repository" button in GitHub's sidebar, which
+# renders APA and BibTeX on click. It costs ten lines and is the single piece
+# of repository furniture a research reader looks for.
+#
+# TWO FIELDS NEED JAYDEN: family-names below, and the repository-code URL once
+# the repository is public. Nothing else here is a guess.
+cff-version: 1.2.0
+message: "If you use Proxemix or its measurements, please cite it as below."
+title: "Proxemix: promptable spatial-behaviour analysis from video, validated against human annotation"
+abstract: >-
+  Proxemix detects and tracks people in video, projects them onto the floor
+  plane in metres, and reports proximity, dwell, flow and conversation groups
+  with frame-level citations. Its accuracy is measured against two public
+  hand-annotated datasets: 84.3% recall (95% CI 82.6-85.9) over 7,062
+  annotated pedestrians in Grand Central Station, and Cohen's kappa of 0.55
+  and 0.62 against human conversation coding on the SALSA dataset.
+type: software
+authors:
+  - given-names: Jayden
+    family-names: "FILL ME IN"
+repository-code: "https://github.com/Jelly851/Proxemix"
+keywords:
+  - computer-vision
+  - pedestrian-tracking
+  - proxemics
+  - behavioural-coding
+  - inter-rater-reliability
+  - segment-anything
+license-url: "https://github.com/Jelly851/Proxemix#licence-and-credits"

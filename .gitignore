@@ -5,3 +5,6 @@ __pycache__/
 *.duckdb
 *.pyc
 scratch/
+
+# docs/ is the published copy of what outputs/ generates — tracked on purpose.
+!docs/
