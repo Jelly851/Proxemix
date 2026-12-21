@@ -1,0 +1,25 @@
+<!-- Proxemix wordmark, rebuilt as vector from Jayden's generated logo.
+
+     Vector rather than the screenshot: a header draws this at 26px and a card
+     at 200px, and one file has to be crisp at both. The screenshot also
+     carried its own background panel, which would fight the app's surface.
+
+     The mark: PROXEMIX in heavy sans, white, with a second P offset behind
+     and to the left of the first — lavender, over a mint block. Only the
+     left edge of that second P shows, which is the whole effect. Draw order
+     matters: mint, then lavender, then the white wordmark over both. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 0 654 120" role="img"
+     aria-label="Proxemix">
+  <!-- mint block, behind everything, peeking out on the left -->
+  <rect x="-26" y="24" width="46" height="74" fill="#d7f0ea"/>
+  <!-- the lavender P, offset left of the white one -->
+  <text x="-34" y="98"
+        font-family="Segoe UI, system-ui, Helvetica, Arial, sans-serif"
+        font-size="104" font-weight="700" fill="#e3bdf0"
+        letter-spacing="2">P</text>
+  <!-- the wordmark itself, over both -->
+  <text x="0" y="98"
+        font-family="Segoe UI, system-ui, Helvetica, Arial, sans-serif"
+        font-size="104" font-weight="700" fill="#ffffff" letter-spacing="2"
+        >PROXEMIX</text>
+</svg>

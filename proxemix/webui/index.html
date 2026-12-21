@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Proxemix</title>
+<link rel="icon" type="image/svg+xml" href="/static/mark.svg">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -10,7 +11,7 @@
 <!-- ===================== PROJECT MANAGER ===================== -->
 <div id="screen-projects" class="screen">
   <header class="app-head">
-    <h1>Proxemix</h1>
+    <img src="/static/logo.svg" alt="Proxemix" class="wordmark">
     <p class="tagline">Drop in footage. Get frame-cited behaviour.</p>
   </header>
 
@@ -29,6 +30,7 @@
 <div id="screen-workspace" class="screen hidden">
   <header class="work-head">
     <button id="back-to-projects" class="ghost-btn">&lsaquo; Projects</button>
+    <img src="/static/mark.svg" alt="" class="work-mark" aria-hidden="true">
     <span id="work-title"></span>
     <span id="work-sub" class="meta-line"></span>
   </header>
@@ -105,12 +107,30 @@
     <div class="review-layout">
       <div class="player-col">
         <div class="player-wrap" id="player-wrap">
-          <video id="video" controls></video>
+          <video id="video"></video>
           <canvas id="overlay"></canvas>
+        </div>
+        <div class="transport" id="transport">
+          <button class="t-btn" id="t-play" title="Play / pause (Space or K)">▶</button>
+          <button class="t-btn" id="t-prev" title="Previous frame (← or ,)">⟨</button>
+          <button class="t-btn" id="t-next" title="Next frame (→ or .)">⟩</button>
+          <span class="t-read" id="t-read">00:00 · frame 0</span>
+          <span class="t-spacer"></span>
+          <button class="t-btn t-toggle" id="t-loop" title="Loop (L)">loop</button>
+          <label class="t-speed" title="Playback speed">
+            <select id="t-rate">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
         </div>
         <div id="ribbon-wrap" class="ribbon-wrap">
           <canvas id="ribbon"></canvas>
         </div>
+        <div class="shortcut-hint">Space play · ← → frame · Shift+← → second · L loop</div>
         <div id="bundle-meta" class="meta-line"></div>
       </div>
       <div class="side-col">

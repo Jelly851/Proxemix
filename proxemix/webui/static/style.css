@@ -6,8 +6,16 @@
   --line-2: #33373f;
   --text: #e8e8ea;
   --dim: #9aa0a8;
-  --blue: #3a6df0;
-  --blue-soft: #7fa3ff;
+  /* Brand, taken from the logo: a deep purple surface with a lavender and
+     mint pair as the only colour. The blue the app shipped with fought it,
+     so the purple is now the accent and the old blue is kept only where a
+     link needs to read as a link. */
+  --brand: #6f5f94;
+  --brand-hi: #8a77b8;
+  --lavender: #e3bdf0;
+  --mint: #d7f0ea;
+  --blue: #6f5f94;
+  --blue-soft: #b9a9e0;
   --gold: #ffd93d;
   --teal: #4ecdc4;
   --red: #ff6b6b;
@@ -31,8 +39,10 @@ h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
 
 /* ---------- project manager ---------- */
 
-.app-head { margin-bottom: 16px; }
-.tagline { margin: 4px 0 0; color: var(--dim); font-size: 13px; }
+.app-head { margin-bottom: 18px; }
+.wordmark { height: 26px; display: block; }
+.work-mark { height: 20px; width: 20px; display: block; border-radius: 5px; }
+.tagline { margin: 7px 0 0; color: var(--dim); font-size: 13px; }
 
 .new-project { display: flex; gap: 8px; margin-bottom: 20px; max-width: 420px; }
 .new-project input {
@@ -175,19 +185,67 @@ h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
 
 /* ---------- review ---------- */
 
-.review-layout { display: flex; gap: 20px; align-items: flex-start; }
-.player-col { flex: 0 0 auto; }
-.player-wrap { position: relative; width: 640px; background: #000; }
-#video { position: absolute; top: 0; left: 0; width: 640px; }
-#overlay { position: absolute; top: 0; left: 0; width: 640px; pointer-events: none; }
+/* The review page fills the window rather than sitting in the top-left corner
+   of it. The old fixed 640px column left most of a 1280-wide screen empty,
+   which is the single loudest "unfinished" signal a demo can give. */
+.review-layout {
+  display: flex; gap: 22px; align-items: stretch;
+  height: calc(100vh - 150px); min-height: 460px;
+}
+.player-col { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+/* The frame takes the footage's own shape — app.js sets `aspect-ratio` from
+   the video's real dimensions once metadata loads. `flex: 0 1 auto` lets it
+   shrink to fit a short window without stretching to fill a tall one, and
+   `margin: 0 auto` keeps a narrow clip centred rather than hard left. */
+.player-wrap {
+  position: relative; width: 100%; flex: 0 1 auto; min-height: 0;
+  max-height: 100%; margin: 0 auto;
+  background: #000; border: 1px solid var(--line); border-radius: 6px;
+  overflow: hidden;
+}
+#video, #overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  object-fit: contain;
+}
+#overlay { pointer-events: none; }
 
-.ribbon-wrap { width: 640px; margin-top: 8px; }
+/* ---------- transport ---------- */
+/* A video tool is judged on whether it behaves like one. The browser's own
+   controls float over the footage, hide the frame number, and cannot step a
+   single frame — which is the operation this product is actually about. */
+
+.transport {
+  display: flex; align-items: center; gap: 6px; margin-top: 8px;
+  padding: 6px 8px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.t-btn {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2);
+  border-radius: 4px; padding: 4px 10px; cursor: pointer; font-size: 13px;
+  line-height: 1.4; min-width: 32px;
+}
+.t-btn:hover { border-color: var(--blue); }
+.t-btn.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.t-read {
+  font-variant-numeric: tabular-nums; font-size: 12px; color: var(--dim);
+  margin-left: 6px; white-space: nowrap;
+}
+.t-spacer { flex: 1 1 auto; }
+.t-speed select {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2);
+  border-radius: 4px; padding: 4px 6px; font-size: 12px; cursor: pointer;
+}
+.shortcut-hint { margin-top: 6px; font-size: 11px; color: #6e747d; }
+
+.ribbon-wrap { width: 100%; margin-top: 8px; }
 #ribbon {
   width: 100%; height: 54px; display: block; cursor: pointer;
   background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
 }
 
-.side-col { flex: 1 1 auto; min-width: 360px; max-width: 480px; }
+.side-col {
+  flex: 0 0 420px; min-width: 340px; display: flex; flex-direction: column;
+}
 .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
 .tab-btn {
   background: var(--panel-2); color: #c7cad1; border: 1px solid var(--line-2);
@@ -195,9 +253,14 @@ h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
 }
 .tab-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
 .tab-panel {
-  height: 430px; overflow-y: auto; border: 1px solid var(--line);
-  border-radius: 4px; padding: 8px;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px;
 }
+.tab-panel::-webkit-scrollbar { width: 9px; }
+.tab-panel::-webkit-scrollbar-thumb {
+  background: var(--line-2); border-radius: 5px;
+}
+.tab-panel::-webkit-scrollbar-track { background: transparent; }
 
 .item-list { list-style: none; margin: 0; padding: 0; }
 .item-list li {

@@ -554,6 +554,111 @@ function seekToFrame(frame) {
   if (video().paused) drawOverlayForFrame(frame);
 }
 
+// ---------- transport ----------
+// The browser's own controls float over the footage, hide the frame number,
+// and cannot step one frame — which is the operation this product is about.
+// Everything below drives the same `seekToFrame`, so the overlay, the ribbon
+// and every citation stay in step with the picture by construction.
+
+function currentFrame() {
+  return nearestFrame(video().currentTime);
+}
+
+function timecode(seconds) {
+  const s = Math.max(0, seconds);
+  const mm = String(Math.floor(s / 60)).padStart(2, "0");
+  const ss = String(Math.floor(s % 60)).padStart(2, "0");
+  return `${mm}:${ss}`;
+}
+
+function updateTransport() {
+  const v = video(), read = $("t-read"), play = $("t-play");
+  if (!v || !read) return;
+  const f = currentFrame();
+  const total = FRAMES_BY_INDEX.length ? FRAMES_BY_INDEX.length - 1 : 0;
+  read.textContent = `${timecode(v.currentTime)} · frame ${f} / ${total}`;
+  if (play) play.textContent = v.paused ? "▶" : "❚❚";
+}
+
+function stepFrames(n) {
+  const total = FRAMES_BY_INDEX.length ? FRAMES_BY_INDEX.length - 1 : 0;
+  const next = Math.min(total, Math.max(0, currentFrame() + n));
+  video().pause();
+  seekToFrame(next);
+  updateTransport();
+}
+
+function togglePlay() {
+  const v = video();
+  if (v.paused) { v.play(); } else { v.pause(); }
+  updateTransport();
+}
+
+function setupTransport() {
+  const v = video();
+  if (!v || !$("t-play")) return;
+
+  $("t-play").addEventListener("click", togglePlay);
+  $("t-prev").addEventListener("click", () => stepFrames(-1));
+  $("t-next").addEventListener("click", () => stepFrames(1));
+  $("t-rate").addEventListener("change", (e) => {
+    v.playbackRate = parseFloat(e.target.value) || 1;
+  });
+  $("t-loop").addEventListener("click", () => {
+    v.loop = !v.loop;
+    $("t-loop").classList.toggle("on", v.loop);
+  });
+
+  for (const ev of ["play", "pause", "seeked", "timeupdate", "loadedmetadata"]) {
+    v.addEventListener(ev, updateTransport);
+  }
+
+  // Size the frame to the footage. `object-fit: contain` keeps the picture
+  // honest but leaves black bands wherever the panel is a different shape
+  // from the clip, and a tool that shows a band of nothing under every video
+  // looks unfinished in exactly the screenshot somebody takes of it. The
+  // footage's own aspect ratio is only known once metadata arrives, so it is
+  // set here rather than guessed at in the stylesheet.
+  v.addEventListener("loadedmetadata", () => {
+    const wrap = $("player-wrap");
+    if (wrap && v.videoWidth && v.videoHeight) {
+      wrap.style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`;
+    }
+  });
+
+  // Shortcuts are the difference between a page and a tool. They are ignored
+  // while a text box has focus, so typing a search concept never scrubs the
+  // clip out from under the person typing it.
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if ($("page-review") && $("page-review").classList.contains("hidden")) return;
+
+    const fps = BUNDLE ? BUNDLE.fps : 25;
+    switch (e.key) {
+      case " ": case "k": case "K":
+        e.preventDefault(); togglePlay(); break;
+      case "ArrowLeft": case ",":
+        e.preventDefault(); stepFrames(e.shiftKey ? -Math.round(fps) : -1); break;
+      case "ArrowRight": case ".":
+        e.preventDefault(); stepFrames(e.shiftKey ? Math.round(fps) : 1); break;
+      case "j": case "J":
+        e.preventDefault(); stepFrames(-Math.round(fps)); break;
+      case "l": case "L":
+        e.preventDefault(); $("t-loop").click(); break;
+      case "Home":
+        e.preventDefault(); video().pause(); seekToFrame(0); updateTransport(); break;
+      case "End": {
+        e.preventDefault();
+        const last = FRAMES_BY_INDEX.length ? FRAMES_BY_INDEX.length - 1 : 0;
+        video().pause(); seekToFrame(last); updateTransport(); break;
+      }
+      default: break;
+    }
+  });
+  updateTransport();
+}
+
 function nearestFrame(mediaTimeSeconds) {
   const fps = BUNDLE ? BUNDLE.fps : 25;
   const maxFrame = FRAMES_BY_INDEX.length - 1;
@@ -561,8 +666,10 @@ function nearestFrame(mediaTimeSeconds) {
   // middle of frame f — so rounding came back with f + 1 and the overlay drew
   // the frame after the one that was clicked.
   let f = Math.floor(mediaTimeSeconds * fps);
-  if (f < 0) f = 0;
   if (f > maxFrame) f = maxFrame;
+  // The low clamp comes last. Clamping high first meant that before the frame
+  // table had loaded, `maxFrame` was -1 and the readout showed "frame -1".
+  if (f < 0) f = 0;
   return f;
 }
 
@@ -764,6 +871,9 @@ async function loadTracks() {
     if (!FRAMES_BY_INDEX[r.frame]) FRAMES_BY_INDEX[r.frame] = [];
     FRAMES_BY_INDEX[r.frame].push({ track_id: r.track_id, x: r.x, y: r.y });
   }
+  // The readout quotes a total frame count, so it is wrong until this table
+  // exists and has to be refreshed the moment it does.
+  updateTransport();
 }
 
 async function loadEvents() {
@@ -878,6 +988,7 @@ function renderSearchResult(data) {
   RIBBON_CACHE = null;
   drawRibbon();
   drawOverlayForFrame(nearestFrame(video().currentTime));
+  updateTransport();
   refreshSearchHistory();
 }
 
@@ -940,6 +1051,7 @@ async function main() {
   setupCalibrate();
   setupAnalyze();
   setupTabs();
+  setupTransport();
   setupSearch();
   setupChat();
   setupRibbon();
