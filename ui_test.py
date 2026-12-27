@@ -39,7 +39,10 @@ def main():
     os.makedirs(SCREENSHOT_DIR, exist_ok=True)
 
     server = subprocess.Popen(
-        [sys.executable, "-m", "proxemix.serve", "--bundle", BUNDLE_DIR, "--port", str(PORT)],
+        # --demo keeps the old skip-straight-to-Review behaviour this proof
+        # drives; without it the server now lands on the project manager.
+        [sys.executable, "-m", "proxemix.serve", "--bundle", BUNDLE_DIR, "--demo",
+         "--port", str(PORT)],
         cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
     try:

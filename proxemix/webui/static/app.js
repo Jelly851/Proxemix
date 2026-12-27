@@ -344,10 +344,10 @@ function drawCalibration() {
 
   const k = canvas.width / (canvas.clientWidth || canvas.width);
   ctx.save();
-  ctx.strokeStyle = "#ffd93d";
-  ctx.fillStyle = "#ffd93d";
+  ctx.strokeStyle = "#c9b3ea";
+  ctx.fillStyle = "#c9b3ea";
   ctx.lineWidth = Math.max(1, 2 * k);
-  ctx.font = `600 ${Math.round(12 * k)}px system-ui`;
+  ctx.font = `600 ${Math.round(12 * k)}px Inter, system-ui`;
 
   if (CALIB_POINTS.length > 1) {
     ctx.beginPath();
@@ -360,9 +360,9 @@ function drawCalibration() {
     ctx.beginPath();
     ctx.arc(p.x, p.y, 6 * k, 0, 2 * Math.PI);
     ctx.fill();
-    ctx.fillStyle = "#16181c";
+    ctx.fillStyle = "#0a090c";
     ctx.fillText(String(i + 1), p.x - 3 * k, p.y + 4 * k);
-    ctx.fillStyle = "#ffd93d";
+    ctx.fillStyle = "#c9b3ea";
   });
   ctx.restore();
 }
@@ -688,16 +688,16 @@ function drawSearchBoxesForFrame(frame, k) {
   const ctx = canvas().getContext("2d");
   const pad = 4 * k, lineH = 15 * k;
   ctx.save();
-  ctx.strokeStyle = "#ffd93d";
+  ctx.strokeStyle = "#e3bdf0";
   ctx.lineWidth = Math.max(1, 2 * k);
-  ctx.font = `600 ${Math.round(12 * k)}px system-ui`;
+  ctx.font = `500 ${Math.round(11 * k)}px "JetBrains Mono", monospace`;
   for (const b of boxes) {
     ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
     const label = b.conf == null ? SEARCH_CONCEPT : `${SEARCH_CONCEPT} ${b.conf.toFixed(2)}`;
     const w = ctx.measureText(label).width + pad * 2;
-    ctx.fillStyle = "rgba(0,0,0,0.72)";
+    ctx.fillStyle = "rgba(10,9,12,0.78)";
     ctx.fillRect(b.x1, Math.max(0, b.y1 - lineH), w, lineH);
-    ctx.fillStyle = "#ffd93d";
+    ctx.fillStyle = "#e3bdf0";
     ctx.fillText(label, b.x1 + pad, Math.max(lineH - pad, b.y1 - pad));
   }
   ctx.restore();
@@ -728,7 +728,7 @@ function drawOverlayForFrame(frame) {
     ctx.fillStyle = color;
     ctx.fill();
     if (!searching) {
-      ctx.font = `${Math.round(11 * k)}px system-ui`;
+      ctx.font = `${Math.round(11 * k)}px Inter, system-ui`;
       ctx.fillStyle = color;
       ctx.fillText(p.track_id, p.x + 9 * k, p.y - 9 * k);
     }
@@ -753,33 +753,49 @@ function startOverlayLoop() {
 }
 
 // --- the event ribbon: density over time, with markers and search pins ------
+// This strip is the product's one genuinely unique object — the whole clip's
+// behaviour at a glance — so it carries the signature interactions: a hover
+// ghost that previews where a click would land, and a lavender pulse wherever
+// a citation just flew the playhead.
 
-const RIBBON_COLORS = { contact: "#ff6b6b", group: "#4ecdc4", zone_dwell: "#aa96da" };
+const RIBBON_COLORS = { contact: "#e08484", group: "#7cd0bb", zone_dwell: "#c9b3ea" };
+
+let RIBBON_HOVER = null;  // {frac, frame} while the pointer is over the strip
+let RIBBON_PULSE = null;  // {frame, start} while a citation pulse is playing
 
 function drawRibbon() {
   const c = $("ribbon");
   const wrap = $("ribbon-wrap");
   if (!BUNDLE || !FRAMES_BY_INDEX.length) return;
   c.width = wrap.clientWidth || 640;
-  c.height = 54;
+  c.height = 64;
   const ctx = c.getContext("2d");
   ctx.clearRect(0, 0, c.width, c.height);
   const maxFrame = FRAMES_BY_INDEX.length - 1;
   const xOf = (f) => (f / Math.max(1, maxFrame)) * c.width;
 
-  // headcount per frame, as a filled area — the clip's shape at a glance
+  // headcount per frame, as a filled area — the clip's shape at a glance.
+  // Drawn once as the fill, again as a 1px crest so the shape has an edge.
   let peak = 1;
   for (const pts of FRAMES_BY_INDEX) if (pts && pts.length > peak) peak = pts.length;
+  const yOf = (f) => {
+    const n = FRAMES_BY_INDEX[f] ? FRAMES_BY_INDEX[f].length : 0;
+    return c.height - (n / peak) * (c.height - 18);
+  };
   ctx.beginPath();
   ctx.moveTo(0, c.height);
-  for (let f = 0; f <= maxFrame; f++) {
-    const n = FRAMES_BY_INDEX[f] ? FRAMES_BY_INDEX[f].length : 0;
-    ctx.lineTo(xOf(f), c.height - (n / peak) * (c.height - 16));
-  }
+  for (let f = 0; f <= maxFrame; f++) ctx.lineTo(xOf(f), yOf(f));
   ctx.lineTo(c.width, c.height);
   ctx.closePath();
-  ctx.fillStyle = "rgba(78,205,196,0.22)";
+  ctx.fillStyle = "rgba(201,179,234,0.14)";
   ctx.fill();
+  ctx.beginPath();
+  for (let f = 0; f <= maxFrame; f++) {
+    if (f === 0) ctx.moveTo(xOf(f), yOf(f)); else ctx.lineTo(xOf(f), yOf(f));
+  }
+  ctx.strokeStyle = "rgba(201,179,234,0.55)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
 
   for (const ev of EVENTS) {
     const color = RIBBON_COLORS[ev.type];
@@ -788,7 +804,7 @@ function drawRibbon() {
     ctx.fillRect(xOf(ev.frame_start), 2, 2, 8);
   }
 
-  ctx.fillStyle = "#ffd93d";
+  ctx.fillStyle = "#e3bdf0";
   for (const frame of SEARCH_BOXES.keys()) {
     ctx.fillRect(xOf(frame) - 1, c.height - 7, 3, 7);
   }
@@ -798,13 +814,66 @@ function drawRibbon() {
 function drawRibbonPlayhead(frame) {
   const c = $("ribbon");
   if (!c || !c._maxFrame) return;
-  if (c._last === frame) return;
+  // The frame guard saves redraws during playback, but hover and pulse are
+  // their own reasons to redraw, so either one bypasses it.
+  if (c._last === frame && !RIBBON_HOVER && !RIBBON_PULSE) return;
   c._last = frame;
   drawRibbonStatic();
   const ctx = c.getContext("2d");
-  const x = (frame / Math.max(1, c._maxFrame)) * c.width;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x - 1, 0, 2, c.height);
+  const xOf = (f) => (f / Math.max(1, c._maxFrame)) * c.width;
+
+  // hover ghost: where a click would land, plus what is there
+  if (RIBBON_HOVER) {
+    const hx = RIBBON_HOVER.frac * c.width;
+    ctx.fillStyle = "rgba(247,246,249,0.3)";
+    ctx.fillRect(hx, 0, 1, c.height);
+    const fps = BUNDLE ? BUNDLE.fps : 25;
+    const hf = RIBBON_HOVER.frame;
+    const n = FRAMES_BY_INDEX[hf] ? FRAMES_BY_INDEX[hf].length : 0;
+    const label = `${timecode(hf / fps)} · f${hf} · ${n} ${n === 1 ? "person" : "people"}`;
+    ctx.font = '500 10px "JetBrains Mono", monospace';
+    const w = ctx.measureText(label).width + 12;
+    const bx = Math.min(Math.max(hx - w / 2, 4), c.width - w - 4);
+    ctx.fillStyle = "rgba(10,9,12,0.88)";
+    ctx.beginPath();
+    ctx.roundRect(bx, 5, w, 16, 8);
+    ctx.fill();
+    ctx.fillStyle = "#cfcad9";
+    ctx.fillText(label, bx + 6, 16);
+  }
+
+  // the playhead itself
+  ctx.fillStyle = "#f7f6f9";
+  ctx.fillRect(xOf(frame) - 1, 0, 2, c.height);
+
+  // citation pulse: a ring that blooms and fades over one long beat (280ms)
+  if (RIBBON_PULSE) {
+    const t = Math.min(1, (performance.now() - RIBBON_PULSE.start) / 280);
+    const px = xOf(RIBBON_PULSE.frame);
+    ctx.strokeStyle = `rgba(201,179,234,${0.9 * (1 - t)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(px, c.height / 2, 4 + t * 20, 0, 2 * Math.PI);
+    ctx.stroke();
+    if (t >= 1) RIBBON_PULSE = null;
+  }
+}
+
+// A citation seek is the product's thesis — "every claim has a frame" — so it
+// gets the one expressive beat: the jump, plus a pulse where it landed.
+function seekCited(frame) {
+  seekToFrame(frame);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    RIBBON_PULSE = { frame, start: performance.now() };
+    const tick = () => {
+      if (!RIBBON_PULSE) return;
+      const c = $("ribbon");
+      if (c) c._last = -1;
+      drawRibbonPlayhead(currentFrame());
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
 }
 
 let RIBBON_CACHE = null;
@@ -819,11 +888,23 @@ function drawRibbonStatic() {
 }
 
 function setupRibbon() {
-  $("ribbon").addEventListener("click", (e) => {
-    const c = $("ribbon");
+  const c = $("ribbon");
+  c.addEventListener("click", (e) => {
     const r = c.getBoundingClientRect();
     const frac = (e.clientX - r.left) / r.width;
     seekToFrame(Math.round(frac * (c._maxFrame || 0)));
+  });
+  c.addEventListener("mousemove", (e) => {
+    const r = c.getBoundingClientRect();
+    const frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    RIBBON_HOVER = { frac, frame: Math.round(frac * (c._maxFrame || 0)) };
+    c._last = -1;
+    drawRibbonPlayhead(currentFrame());
+  });
+  c.addEventListener("mouseleave", () => {
+    RIBBON_HOVER = null;
+    c._last = -1;
+    drawRibbonPlayhead(currentFrame());
   });
 }
 
@@ -889,7 +970,7 @@ async function loadEvents() {
       cite.className = "cite";
       cite.textContent = ev.citation;
       li.appendChild(cite);
-      li.addEventListener("click", () => seekToFrame(ev.frame_start));
+      li.addEventListener("click", () => seekCited(ev.frame_start));
     }
     list.appendChild(li);
   }
@@ -924,7 +1005,7 @@ function citeButton(citation) {
   btn.textContent = citation.citation || `frame ${citation.frame_start}`;
   btn.addEventListener("click", () => {
     showStage("review");
-    seekToFrame(citation.frame_start);
+    seekCited(citation.frame_start);
   });
   return btn;
 }
@@ -981,7 +1062,7 @@ function renderSearchResult(data) {
     cite.className = "cite";
     cite.textContent = s.citation;
     li.appendChild(cite);
-    li.addEventListener("click", () => seekToFrame(s.peak_frame));
+    li.addEventListener("click", () => seekCited(s.peak_frame));
     list.appendChild(li);
   }
   coverage.textContent = data.coverage || "";
