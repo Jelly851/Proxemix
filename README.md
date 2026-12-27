@@ -175,26 +175,26 @@ Full method and failure analysis:
 
 ## Limitations
 
-* **Precision is not measurable on Grand Central.** Its authors annotated *walking*
+* Precision is not measurable on Grand Central. Its authors annotated *walking*
   pedestrians — median track speed 38.9 px/s, only 13 of 12,675 tracks below 5 px/s — so
   people standing still are real and unlabelled. A detection with nothing under it is
   counted as a *surplus detection*, never as an error.
-* **Orientation is coarse, and what consumes it matters more than its accuracy.** Fusing
+* Orientation is coarse, and what consumes it matters more than its accuracy. Fusing
   four camera views raises coverage from 66.3% to 96–99% of coded person-moments and cuts
   median angular error from 49.9° to 31–35°. That is not good enough for the rule-based
   grouper, whose geometric test scores *worse* when given it; it is enough for the learned
   grouper, which gains +0.09 to +0.13 of F1 from the identical channel. The roughly 25°
   requirement a noise sweep produced is a property of that geometric test, not of
   orientation.
-* **Identity is supplied, not inferred, in the orientation work.** Those figures measure
+* In the orientation work, identity is supplied by the dataset. Those figures measure
   the orientation channel, not a complete multi-camera tracking system.
-* **One concourse, two rooms.** The crowd-density result should generalise because its
+* One concourse, two rooms. The crowd-density result should generalise because its
   mechanism is a property of the model's interface rather than of the station, but that
   is an argument, not a measurement.
-* **No human–human ceiling.** Neither dataset ships two independent human codings, so
-  there is no measurement of how well two people agree with each other — which is the
-  number κ should really be compared against.
-* **No tracking metric yet.** Detection and grouping are scored; identity persistence
+* There is no human–human ceiling here. Neither dataset ships two independent human
+  codings, so there is no measurement of how well two people agree with each other —
+  which is the number κ should really be compared against.
+* No tracking metric yet: detection and grouping are scored; identity persistence
   across frames is not. HOTA with its detection and association components is the right
   next measurement.
 * **Not for identification.** Proxemix reads spatial behaviour. It does no face
