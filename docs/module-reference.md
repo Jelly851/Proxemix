@@ -49,8 +49,8 @@ Requires `ffmpeg` on PATH (used for stage-1 re-encoding).
   px/frame of motion was measured at −24.0. **Measured limit on facing**: on an overhead
   camera `"face"` returns 1 detection per 72 people and 4× upscaling does not recover
   them, so the facing channel needs eye-level footage — `"head"` returns 54 of 72 on the
-  same frame. Full write-up, including the stride guard a live run forced:
-  `Octavia V6/Body/app/outputs/hackathon tests/proximix/sam video stage notes.md`.
+  same frame. The full write-up, including the stride guard a live run forced, lives in the
+  author's private build notes; the measured numbers here are the operative facts.
 * `proxemix/grand_central_adapter.py` — loads the published Grand Central Station pedestrian
   trajectories (OpenTraj format: one `.txt` file per track under `.../GC/Annotation/`, flat
   `x, y, frame` triples) into the canonical `(track_id, frame, x, y)` table every later stage

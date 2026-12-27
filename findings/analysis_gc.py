@@ -24,7 +24,7 @@ from scipy import stats
 from statutils import perm_spearman, boot_ci_spearman, boot_ci_stat
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GC = r"C:/Users/jayde/proxemix-data/gc"
+GC = os.environ.get("PROXEMIX_GC_ROOT", os.path.expanduser("~/proxemix-data/gc"))
 RNG = np.random.default_rng(20261226)
 STRIDE = 20  # frames between annotated samples
 W, H = 1920, 1080

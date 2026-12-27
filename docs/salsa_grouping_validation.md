@@ -416,7 +416,7 @@ method uses, not the parameter.
 Everything below runs from the on-disk data with no network access and no API keys.
 
 ```
-cd "C:/Users/jayde/OneDrive/Documents/Personal Projects/Proxemix"
+cd Proxemix    # the repo root, wherever it is cloned
 
 # 1. Prove the coordinate frame (section 3's numbers)
 py -m proxemix.salsa_adapter
@@ -818,7 +818,7 @@ pairs in one vectorised pass, brought it to 0.9 minutes with **byte-identical SA
 ## 17. How to reproduce this section
 
 ```
-cd "C:/Users/jayde/OneDrive/Documents/Personal Projects/Proxemix"
+cd Proxemix    # the repo root, wherever it is cloned
 
 # the headline — now the shipped defaults, no flags
 py -m proxemix.salsa_validation

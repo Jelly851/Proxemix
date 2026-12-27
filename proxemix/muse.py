@@ -38,7 +38,7 @@ import urllib.request
 API_URL = "https://api.meta.ai/v1/responses"
 MODEL = "muse-wonder-1.0"
 DEFAULT_KEY_FILE = pathlib.Path(
-    os.environ.get("META_API_KEY_FILE", "C:/Users/jayde/meta-api-key.txt"))
+    os.environ.get("META_API_KEY_FILE", os.path.expanduser("~/meta-api-key.txt")))
 
 DEFAULT_MAX_CALLS = 40
 DEFAULT_TIMEOUT = 120

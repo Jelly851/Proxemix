@@ -71,7 +71,7 @@ import pandas as pd
 # --- where the data lives ----------------------------------------------------
 # Outside OneDrive on purpose: 2.9 GB inside it would sync forever.
 DEFAULT_GC_ROOT = os.environ.get("PROXEMIX_GC_ROOT",
-                                 "C:/Users/jayde/proxemix-data/gc")
+                                 os.path.expanduser("~/proxemix-data/gc"))
 CACHE_DIR = pathlib.Path("data/cache/gc_eval")
 OUT_DIR = pathlib.Path("outputs/gc_eval")
 

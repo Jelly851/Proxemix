@@ -7,7 +7,8 @@ F-formation file's duplicate rows / spurious singletons.
 import os, collections
 import numpy as np
 
-ANN = r"C:/Users/jayde/OneDrive/Documents/Projects 3/Proxemix/data/salsa/Annotation"
+ANN = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                   "..", "data", "salsa", "Annotation")
 SCENARIOS = ("salsa_cpp", "salsa_ps")
 PIDS = list(range(1, 19))
 DT = 3.0  # seconds between samples

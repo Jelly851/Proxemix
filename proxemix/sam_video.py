@@ -126,7 +126,7 @@ from proxemix.facing import apply_external_facing
 # --- API facts, all read off dev.meta.ai/docs 2026-10-27 ---------------------
 API_URL = "https://api.meta.ai/v1/responses"
 MODEL = "sam-3.1"
-DEFAULT_KEY_FILE = pathlib.Path("C:/Users/jayde/meta-api-key.txt")
+DEFAULT_KEY_FILE = pathlib.Path.home() / "meta-api-key.txt"
 VIDEO_OBJECT_CAP = 16          # "up to 16 objects per frame" for video tracking
 VIDEO_MAX_FRAMES = 15000       # ~10 min clip limit
 IMAGE_USD_PER_1K = 2.50

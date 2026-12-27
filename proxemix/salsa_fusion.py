@@ -79,7 +79,7 @@ from proxemix.salsa_camera import SalsaCamera
 # inside a synced folder would upload forever for no gain. The calibration and
 # the annotations stay in the repo, where they are small and wanted.
 DEFAULT_FRAME_ROOT = os.environ.get(
-    "PROXEMIX_SALSA_FRAMES", "C:/Users/jayde/proxemix-data/salsa/frames")
+    "PROXEMIX_SALSA_FRAMES", os.path.expanduser("~/proxemix-data/salsa/frames"))
 DEFAULT_SALSA_ROOT = S.DEFAULT_SALSA_ROOT
 DEFAULT_PART = S.DEFAULT_PART
 CAMS = (1, 2, 3, 4)

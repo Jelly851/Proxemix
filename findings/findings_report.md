@@ -1213,7 +1213,7 @@ is answered "not measurably, and the two scenarios disagree about the sign."
 engine_repro_scaling.png. Run ordered 2026-12-26 to make "built an engine and discovered
 this with it" literally true before it prints anywhere. The deputy that ran it died before
 writing this section; the numbers below are from its log, re-run and verified
-byte-identical by Octavia the same morning.)*
+byte-identical the same morning.)*
 
 ### 8.0 Verdict
 
