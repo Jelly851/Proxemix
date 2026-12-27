@@ -97,7 +97,11 @@ py smoke_test.py                          # the whole pipeline end to end, no AP
 `smoke_test.py` runs stages 1 through 10 on bundled sample data and needs no key, no
 network and no download. It is the fastest way to see that this works.
 
-For the interactive player, with a Meta API key in `meta-api-key.txt`:
+For the interactive player, download `plaza_bundle.zip` from this repository's
+Releases — a pre-analysed public-plaza clip, so the player opens on real footage with
+no key and no spend — and unzip it so the files sit in `data/plaza_bundle/`. New
+searches from the search box are the one thing that needs a Meta API key in
+`meta-api-key.txt`; the bundled analysis and the cached search work without it.
 
 ```bash
 py -m proxemix.serve --bundle data/plaza_bundle --port 8000
