@@ -1,0 +1,181 @@
+==============================================================================
+FAMILY 3 - Grand Central pedestrian dynamics
+ALL UNITS ARE IMAGE PIXELS - no homography is held. Speeds are px per
+20-frame step; densities are neighbours within a pixel radius.
+==============================================================================
+
+12684 trajectories; samples per trajectory: median 34, mean 36.0, max 995; 456410 total samples
+frame range 0..120000; frame stride within tracks: {np.int64(20): 436902, np.int64(40): 1667, np.int64(60): 558, np.int64(80): 372}
+443726 usable displacement samples
+speed (px / 20-frame step): median 28.43  mean 30.21  p05 7.00  p95 58.41
+
+------------------------------------------------------------------------------
+3.1 SPEED vs LOCAL DENSITY  (the fundamental diagram, relative units)
+------------------------------------------------------------------------------
+
+  radius 100 px: mean neighbours 3.36 (max 29)
+  speed vs density: rho=-0.3180  p_perm=0.0005  boot CI [-0.321, -0.315]  partial on image row=-0.0105  n=443726
+     neigh         n  mean spd       bootstrap 95% CI
+         0     66932    37.440   [37.275, 37.606]
+         1     85086    34.789   [34.659, 34.918]
+         2     74413    32.063   [31.930, 32.191]
+         3     57372    29.538   [29.408, 29.666]
+         4     42767    27.429   [27.280, 27.566]
+         5     30764    25.464   [25.304, 25.630]
+         6     22491    24.092   [23.914, 24.281]
+         7     16235    22.930   [22.746, 23.118]
+         8     12209    22.166   [21.961, 22.379]
+         9      9539    21.472   [21.252, 21.695]
+        10      6808    20.799   [20.547, 21.046]
+        11      5044    20.290   [20.000, 20.580]
+        12      3699    19.703   [19.368, 20.033]
+       13+     10367    18.925   [18.746, 19.114]
+
+  radius 150 px: mean neighbours 6.72 (max 46)
+  speed vs density: rho=-0.3232  p_perm=0.0005  boot CI [-0.326, -0.321]  partial on image row=+0.0063  n=443726
+     neigh         n  mean spd       bootstrap 95% CI
+         0     20860    39.262   [38.927, 39.609]
+         1     37308    38.065   [37.862, 38.282]
+         2     45278    36.166   [35.992, 36.333]
+         3     45782    34.035   [33.881, 34.204]
+         4     43414    32.446   [32.290, 32.607]
+         5     38597    30.794   [30.621, 30.980]
+         6     34188    29.253   [29.089, 29.412]
+         7     28859    27.714   [27.530, 27.895]
+         8     24121    26.668   [26.488, 26.857]
+         9     20440    25.854   [25.660, 26.053]
+        10     17026    25.038   [24.837, 25.246]
+        11     14479    24.053   [23.831, 24.260]
+        12     12245    23.220   [23.005, 23.436]
+       13+     61129    21.970   [21.878, 22.062]
+
+  radius 200 px: mean neighbours 10.80 (max 69)
+  speed vs density: rho=-0.3139  p_perm=0.0005  boot CI [-0.317, -0.311]  partial on image row=+0.0188  n=443726
+     neigh         n  mean spd       bootstrap 95% CI
+         0      7639    39.507   [38.788, 40.293]
+         1     15331    40.525   [40.188, 40.865]
+         2     22013    39.312   [39.062, 39.572]
+         3     26491    37.687   [37.429, 37.946]
+         4     28709    35.757   [35.541, 35.984]
+         5     29797    34.178   [33.963, 34.385]
+         6     29306    32.661   [32.464, 32.866]
+         7     28484    31.800   [31.606, 31.983]
+         8     26726    30.706   [30.493, 30.931]
+         9     24572    29.743   [29.520, 29.966]
+        10     22620    28.411   [28.193, 28.608]
+        11     20640    27.517   [27.316, 27.727]
+        12     18423    26.787   [26.557, 27.013]
+       13+    142975    24.166   [24.104, 24.231]
+
+  fitted shape  speed = a - b*log1p(density), radius 150 px
+    first half : a=42.278  b=7.669 (95% CI 7.571..7.768)  r^2=0.0943  n=221903
+    second half: a=45.004  b=7.430 (95% CI 7.338..7.523)  r^2=0.1012  n=221823
+    all        : a=42.733  b=7.028 (95% CI 6.962..7.094)  r^2=0.0903  n=443726
+
+------------------------------------------------------------------------------
+3.2 STATIONARY PEDESTRIANS AND PASSERS-BY   [REPLICATION TERRITORY:
+    Yi, Li & Wang, 'Understanding Pedestrian Behaviors from Stationary
+    Crowd Groups', CVPR 2015 - the paper this dataset was built for]
+------------------------------------------------------------------------------
+  stationary tracks: 85 of 12684 (0.7%)  [net/path < 0.25, mean step < 8 px, duration >= 200 frames]
+  speed: stationary tracks mean 14.739, moving tracks mean 30.559
+
+  radius 100 px, moving samples only (n=433962)
+   n_station         n  mean spd       bootstrap 95% CI
+           0    414326    30.945   [30.889, 30.999]
+           1     17033    22.862   [22.658, 23.068]
+           2      2201    19.446   [18.917, 20.013]
+           3       314    20.661   [19.280, 22.071]
+           4        65    19.088   [16.533, 21.628]
+  passer-by speed vs nearby stationary count: rho=-0.1108 p_perm=0.0005 | partial on image row +0.0370 | partial on TOTAL neighbour count -0.0043
+
+  radius 200 px, moving samples only (n=433962)
+   n_station         n  mean spd       bootstrap 95% CI
+           0    372233    31.559   [31.502, 31.616]
+           1     49290    25.161   [25.039, 25.289]
+           2      9854    22.284   [22.018, 22.559]
+           3      1957    20.705   [20.163, 21.238]
+           4       455    22.777   [21.614, 23.969]
+           5       107    22.019   [19.551, 24.564]
+          6+        66    18.466   [15.804, 21.171]
+  passer-by speed vs nearby stationary count: rho=-0.1533 p_perm=0.0005 | partial on image row +0.0024 | partial on TOTAL neighbour count -0.0421
+
+  3.2b turning rate vs nearby stationary pedestrians (the direction half of Yi et al.'s claim)
+   n_station         n mean |turn|       bootstrap 95% CI
+           0    307549       10.96   [10.92, 11.01]
+           1     10290       13.31   [13.01, 13.63]
+           2      1104       13.96   [13.03, 14.94]
+           3       171       15.11   [12.40, 18.11]
+  turning vs stationary count: rho=+0.0359 p_perm=0.0005 | partial on TOTAL neighbour count +0.0066 | turning vs total density rho=+0.1058 | n=319163
+
+  3.2c sensitivity of 3.2 and 3.2b to the stationary-track definition (radius 100 px)
+  rule                                n_stat    spd raw   spd part   turn raw  turn part
+  net/path<.25, step<8, dur>=200          85    -0.1108    -0.0043     0.0359     0.0066
+  net/path<.40, step<12, dur>=100        238    -0.1522    -0.0325     0.0495     0.0151
+  net/path<.15, step<5,  dur>=400         31    -0.0913     0.0080     0.0283     0.0024
+  step<10 only, dur>=60                  527    -0.1720    -0.0405     0.0566     0.0194
+
+------------------------------------------------------------------------------
+3.3 DIRECTIONAL FLOW STRUCTURE
+------------------------------------------------------------------------------
+  heading histogram over above-median-speed samples (16 bins of 22.5 deg):
+     -180.0.. -157.5 deg :   24799  ###########################################################
+     -157.5.. -135.0 deg :   16727  #######################################
+     -135.0.. -112.5 deg :   10781  #########################
+     -112.5..  -90.0 deg :    6009  ##############
+      -90.0..  -67.5 deg :    6809  ################
+      -67.5..  -45.0 deg :   10500  #########################
+      -45.0..  -22.5 deg :   22795  ######################################################
+      -22.5..   +0.0 deg :   18574  ############################################
+       +0.0..  +22.5 deg :   25158  ############################################################
+      +22.5..  +45.0 deg :   16289  ######################################
+      +45.0..  +67.5 deg :    9813  #######################
+      +67.5..  +90.0 deg :    5176  ############
+      +90.0.. +112.5 deg :    3598  ########
+     +112.5.. +135.0 deg :   10299  ########################
+     +135.0.. +157.5 deg :   17540  #########################################
+     +157.5.. +180.0 deg :   16807  ########################################
+  mean resultant length R = 0.0461 (0 = uniform, 1 = single direction)
+  Rayleigh test of uniformity: Z = 471.5, p < 1e-10 at this n (n=221674)
+  AXIAL resultant (angles doubled) R2 = 0.3298, dominant axis +0.0 deg.
+  R is near zero only because the two dominant flows oppose each other; the axial
+  statistic is the honest measure of how corridor-like the scene is.
+
+  mean speed by heading octant
+    octant 0 (  -180..  -135 deg): n=  42632 mean 44.917 [44.777, 45.064]
+    octant 1 (  -135..   -90 deg): n=  16790 mean 40.760 [40.532, 41.019]
+    octant 2 (   -90..   -45 deg): n=  17309 mean 40.695 [40.410, 41.028]
+    octant 3 (   -45..    +0 deg): n=  41369 mean 46.847 [46.723, 46.985]
+    octant 4 (    +0..   +45 deg): n=  41447 mean 43.418 [43.282, 43.550]
+    octant 5 (   +45..   +90 deg): n=  14989 mean 39.955 [39.789, 40.121]
+    octant 6 (   +90..  +135 deg): n=  13897 mean 40.597 [40.433, 40.772]
+    octant 7 (  +135..  +180 deg): n=  33241 mean 44.957 [44.820, 45.107]
+
+------------------------------------------------------------------------------
+3.4 ENTRY AND EXIT REGIONS, AND SPEED BY PATH
+------------------------------------------------------------------------------
+  entry region counts: {'top': 4093, 'right': 3819, 'bottom': 2961, 'left': 1356, 'centre': 455}
+  exit  region counts: {'right': 5031, 'top': 3756, 'bottom': 1918, 'left': 1859, 'centre': 120}
+
+  mean speed by origin-destination pair (pairs with n>=100 tracks)
+    top      -> right    n= 1646  mean 31.170  [30.748, 31.601]
+    bottom   -> right    n= 1644  mean 46.599  [46.134, 47.085]
+    right    -> top      n= 1367  mean 27.886  [27.572, 28.215]
+    right    -> right    n= 1339  mean 34.530  [34.072, 34.991]
+    top      -> left     n=  874  mean 29.634  [29.283, 29.972]
+    bottom   -> top      n=  835  mean 25.893  [25.535, 26.276]
+    top      -> top      n=  794  mean 19.116  [18.744, 19.498]
+    top      -> bottom   n=  727  mean 28.796  [28.372, 29.246]
+    right    -> bottom   n=  689  mean 48.144  [47.246, 49.084]
+    left     -> top      n=  637  mean 25.246  [24.769, 25.720]
+    right    -> left     n=  410  mean 50.186  [49.183, 51.189]
+    bottom   -> left     n=  327  mean 45.217  [44.018, 46.427]
+    left     -> right    n=  271  mean 49.944  [48.284, 51.593]
+    left     -> bottom   n=  245  mean 40.261  [37.994, 42.676]
+    left     -> left     n=  179  mean 35.355  [33.987, 36.744]
+    centre   -> bottom   n=  133  mean 33.546  [32.436, 34.752]
+    centre   -> right    n=  128  mean 28.857  [27.170, 30.667]
+    centre   -> top      n=  122  mean 23.808  [22.560, 25.051]
+    bottom   -> bottom   n=  120  mean 32.702  [30.134, 35.251]
+
+wrote gc_tests.csv

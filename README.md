@@ -143,13 +143,13 @@ py -m proxemix.gc_eval detect --frames 90 --arm grid2     # the paid pass
 py -m proxemix.gc_eval compare --frames 90 --arms baseline,grid2,grid4
 
 py -m proxemix.salsa_validation                                  # the 0.551 default grouper
-py -m proxemix.salsa_validation --method learned --facing sam    --sam-facing-csv "$FOUR_CAMERA_POSTERIOR" --parts both     # 0.640
+py -m proxemix.salsa_validation --method learned --facing sam    --sam-facing-csv validation/salsa_posterior/salsa_both_posterior_k0.csv --parts both     # 0.640
 ```
 
-The four-camera orientation posterior that last line reads is built from cached SAM
-detections at no further cost; the whole chain, including the paid detection pass and what
-it cost, is in [`docs/salsa_grouping_validation.md`](docs/salsa_grouping_validation.md)
-§31.
+The four-camera orientation posterior that last line reads is committed at that path, with
+the scripts that built it beside it; rebuilding it from cached SAM detections costs nothing,
+and the whole chain, including the paid detection pass and what it cost, is in
+[`docs/salsa_grouping_validation.md`](docs/salsa_grouping_validation.md) §31.
 
 Detection and scoring are deliberately separate. `detect` spends money and caches every
 box; `score` reads the cache and costs nothing, so the matching rule, the strata and the

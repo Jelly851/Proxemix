@@ -1,0 +1,268 @@
+{
+  "part": "salsa_ps",
+  "cam1": {
+    "cam": 1,
+    "frames_detected": 645,
+    "person_boxes": 11028,
+    "face_boxes": 5709,
+    "detection_failures": 0,
+    "gt_person_frames": 11554,
+    "matched_person_frames": 7139,
+    "pct_annotated_people_found": 61.8,
+    "facing_rows": 7139,
+    "facing_by_source": {
+      "face": 3649,
+      "face_absent": 3490
+    },
+    "angular_error_vs_body_pose": {
+      "all": {
+        "n": 7139,
+        "median_deg": 42.1,
+        "mean_deg": 52.5,
+        "pct_within_45deg": 53.6,
+        "pct_within_90deg": 82.4
+      },
+      "face_seen": {
+        "n": 3649,
+        "median_deg": 46.6,
+        "mean_deg": 56.2,
+        "pct_within_45deg": 48.4,
+        "pct_within_90deg": 81.5
+      },
+      "face_absent": {
+        "n": 3490,
+        "median_deg": 39.0,
+        "mean_deg": 48.7,
+        "pct_within_45deg": 59.0,
+        "pct_within_90deg": 83.4
+      },
+      "best_constant_guess_median_deg": 57.1,
+      "random_guess_median_deg": 90.0
+    }
+  },
+  "cam2": {
+    "cam": 2,
+    "frames_detected": 645,
+    "person_boxes": 11334,
+    "face_boxes": 7365,
+    "detection_failures": 0,
+    "gt_person_frames": 11554,
+    "matched_person_frames": 7276,
+    "pct_annotated_people_found": 63.0,
+    "facing_rows": 7276,
+    "facing_by_source": {
+      "face": 4369,
+      "face_absent": 2907
+    },
+    "angular_error_vs_body_pose": {
+      "all": {
+        "n": 7276,
+        "median_deg": 40.1,
+        "mean_deg": 50.5,
+        "pct_within_45deg": 54.9,
+        "pct_within_90deg": 83.3
+      },
+      "face_seen": {
+        "n": 4369,
+        "median_deg": 37.8,
+        "mean_deg": 48.1,
+        "pct_within_45deg": 56.9,
+        "pct_within_90deg": 85.2
+      },
+      "face_absent": {
+        "n": 2907,
+        "median_deg": 44.0,
+        "mean_deg": 54.2,
+        "pct_within_45deg": 51.8,
+        "pct_within_90deg": 80.5
+      },
+      "best_constant_guess_median_deg": 67.8,
+      "random_guess_median_deg": 90.0
+    }
+  },
+  "cam3": {
+    "cam": 3,
+    "frames_detected": 645,
+    "person_boxes": 11015,
+    "face_boxes": 5340,
+    "detection_failures": 0,
+    "gt_person_frames": 11554,
+    "matched_person_frames": 8801,
+    "pct_annotated_people_found": 76.2,
+    "facing_rows": 8801,
+    "facing_by_source": {
+      "face_absent": 4775,
+      "face": 4026
+    },
+    "angular_error_vs_body_pose": {
+      "all": {
+        "n": 8801,
+        "median_deg": 50.5,
+        "mean_deg": 55.2,
+        "pct_within_45deg": 45.2,
+        "pct_within_90deg": 82.3
+      },
+      "face_seen": {
+        "n": 4026,
+        "median_deg": 55.8,
+        "mean_deg": 60.9,
+        "pct_within_45deg": 38.5,
+        "pct_within_90deg": 78.6
+      },
+      "face_absent": {
+        "n": 4775,
+        "median_deg": 44.2,
+        "mean_deg": 50.5,
+        "pct_within_45deg": 50.7,
+        "pct_within_90deg": 85.3
+      },
+      "best_constant_guess_median_deg": 57.0,
+      "random_guess_median_deg": 90.0
+    }
+  },
+  "cam4": {
+    "cam": 4,
+    "frames_detected": 645,
+    "person_boxes": 10613,
+    "face_boxes": 3339,
+    "detection_failures": 2,
+    "gt_person_frames": 11554,
+    "matched_person_frames": 9184,
+    "pct_annotated_people_found": 79.5,
+    "facing_rows": 9184,
+    "facing_by_source": {
+      "face_absent": 6441,
+      "face": 2743
+    },
+    "angular_error_vs_body_pose": {
+      "all": {
+        "n": 9184,
+        "median_deg": 40.3,
+        "mean_deg": 47.8,
+        "pct_within_45deg": 54.7,
+        "pct_within_90deg": 87.5
+      },
+      "face_seen": {
+        "n": 2743,
+        "median_deg": 49.0,
+        "mean_deg": 58.5,
+        "pct_within_45deg": 44.9,
+        "pct_within_90deg": 79.6
+      },
+      "face_absent": {
+        "n": 6441,
+        "median_deg": 36.9,
+        "mean_deg": 43.2,
+        "pct_within_45deg": 58.9,
+        "pct_within_90deg": 90.9
+      },
+      "best_constant_guess_median_deg": 53.8,
+      "random_guess_median_deg": 90.0
+    }
+  },
+  "pick_best": {
+    "coverage": {
+      "rows": 11508,
+      "gt_person_frames": 11554,
+      "pct": 99.6
+    },
+    "angular_error_vs_body_pose": {
+      "all": {
+        "n": 11508,
+        "median_deg": 41.8,
+        "mean_deg": 49.7,
+        "pct_within_45deg": 53.4,
+        "pct_within_90deg": 85.9
+      },
+      "face_seen": {
+        "n": 9158,
+        "median_deg": 42.2,
+        "mean_deg": 49.6,
+        "pct_within_45deg": 53.2,
+        "pct_within_90deg": 86.1
+      },
+      "face_absent": {
+        "n": 2350,
+        "median_deg": 39.8,
+        "mean_deg": 49.9,
+        "pct_within_45deg": 54.3,
+        "pct_within_90deg": 84.8
+      },
+      "best_constant_guess_median_deg": 59.0,
+      "random_guess_median_deg": 90.0
+    },
+    "rows": 11508,
+    "rows_above_gate": 9111,
+    "pct_above_gate": 79.2
+  },
+  "circular_mean": {
+    "coverage": {
+      "rows": 11508,
+      "gt_person_frames": 11554,
+      "pct": 99.6
+    },
+    "angular_error_vs_body_pose": {
+      "all": {
+        "n": 11508,
+        "median_deg": 30.2,
+        "mean_deg": 38.9,
+        "pct_within_45deg": 66.9,
+        "pct_within_90deg": 91.8
+      },
+      "face_seen": {
+        "n": 9158,
+        "median_deg": 29.6,
+        "mean_deg": 38.8,
+        "pct_within_45deg": 67.0,
+        "pct_within_90deg": 91.7
+      },
+      "face_absent": {
+        "n": 2350,
+        "median_deg": 31.8,
+        "mean_deg": 39.3,
+        "pct_within_45deg": 66.2,
+        "pct_within_90deg": 92.1
+      },
+      "best_constant_guess_median_deg": 59.0,
+      "random_guess_median_deg": 90.0
+    },
+    "rows": 11508,
+    "rows_above_gate": 5518,
+    "pct_above_gate": 47.9
+  },
+  "face_first": {
+    "coverage": {
+      "rows": 11508,
+      "gt_person_frames": 11554,
+      "pct": 99.6
+    },
+    "angular_error_vs_body_pose": {
+      "all": {
+        "n": 11508,
+        "median_deg": 35.5,
+        "mean_deg": 44.8,
+        "pct_within_45deg": 60.2,
+        "pct_within_90deg": 88.1
+      },
+      "face_seen": {
+        "n": 9187,
+        "median_deg": 36.5,
+        "mean_deg": 46.2,
+        "pct_within_45deg": 58.7,
+        "pct_within_90deg": 87.1
+      },
+      "face_absent": {
+        "n": 2321,
+        "median_deg": 31.6,
+        "mean_deg": 39.2,
+        "pct_within_45deg": 66.5,
+        "pct_within_90deg": 92.1
+      },
+      "best_constant_guess_median_deg": 59.0,
+      "random_guess_median_deg": 90.0
+    },
+    "rows": 11508,
+    "rows_above_gate": 7107,
+    "pct_above_gate": 61.8
+  }
+}

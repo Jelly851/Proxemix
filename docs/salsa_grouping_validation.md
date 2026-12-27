@@ -1493,20 +1493,23 @@ py -c "from proxemix import salsa_sam_facing as S, sam_video; S.detect(
   client_factory=lambda: sam_video.SamVideoClient(max_usd=3.30))"
 
 # 4. per-camera facing, the three fusion rules, the posterior — free
-py scratch/_ps_facing.py          # poster session
-py scratch/_both_posterior.py     # both parts' posterior at k=0 and k=2, matched settings
+#    (committed copies of these scripts live in validation/salsa_posterior/;
+#     they rebuild into scratch/_ps_fusion/ from the cached detections)
+py validation/salsa_posterior/ps_facing.py          # poster session
+py validation/salsa_posterior/both_posterior.py     # both parts' posterior at k=0 and k=2, matched settings
 
-# 5. the comparison itself — free
+# 5. the comparison itself — free. The posterior tables the rematch actually used
+#    are committed at validation/salsa_posterior/, so this step needs none of the above.
 py -m proxemix.salsa_validation --method ospace  --facing none   --parts both
 py -m proxemix.salsa_validation --method ospace  --facing motion --parts both
 py -m proxemix.salsa_validation --method ospace  --facing oracle --parts both
 py -m proxemix.salsa_validation --method ospace  --facing sam \
-   --sam-facing-csv scratch/_ps_fusion/salsa_both_posterior_k0.csv --parts both
+   --sam-facing-csv validation/salsa_posterior/salsa_both_posterior_k0.csv --parts both
 py -m proxemix.salsa_validation --method learned --facing motion --parts both
 py -m proxemix.salsa_validation --method learned --facing sam \
-   --sam-facing-csv scratch/_ps_fusion/salsa_both_posterior_k0.csv --parts both   # 0.640
+   --sam-facing-csv validation/salsa_posterior/salsa_both_posterior_k0.csv --parts both   # 0.640
 py -m proxemix.salsa_validation --method learned --facing sam \
-   --sam-facing-csv scratch/_ps_fusion/salsa_both_posterior_k2.csv --parts both
+   --sam-facing-csv validation/salsa_posterior/salsa_both_posterior_k2.csv --parts both
 ```
 
 Swap `_k0` for `_k2` for the ≥2-cameras rows. The full run log, the spend arithmetic and the

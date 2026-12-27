@@ -1,0 +1,429 @@
+==============================================================================
+ENGINE REPRODUCTION OF THE O-SPACE SCALING LAW
+radius = a * size^b, refit with the most engine-derived channels the cache holds
+==============================================================================
+==============================================================================
+STAGE 0 - channel inventory: what the cached engine can supply, per channel
+==============================================================================
+
+POSITIONS
+  salsa_ps   salsa_adapter.load_salsa_tracks -> 11554 valid person-frames, 645 timestamps
+  salsa_cpp  salsa_adapter.load_salsa_tracks -> 8649 valid person-frames, 500 timestamps
+  PROVENANCE: SALSA's annotated geometryGT. The engine's SALSA harness has
+  always been fed annotated positions - person identity and location both.
+  salsa_cpp  cached CAM1 SAM detections: present (1000 frame-records)
+  salsa_ps   cached CAM1 SAM detections: present (1290 frame-records)
+  -> stage 4 derives floor positions from those boxes through
+     salsa_camera.SalsaCamera.to_floor, with no annotation involved.
+
+FACING
+  salsa_ps   posterior fused facing: 11508 person-frames = 99.6% of 11554 annotated; sources {'face': np.int64(9187), 'face_absent': np.int64(2321)}
+  salsa_cpp  posterior fused facing: 8336 person-frames = 96.4% of 8649 annotated; sources {'face': np.int64(6865), 'face_absent': np.int64(1471)}
+  PROVENANCE: SAM 3.1 person+face boxes on SALSA's own four cameras, fused by
+  facing_multiview's cross-fitted von Mises posterior. ENGINE-SENSED, but its
+  visibility logistic and bias/concentration are fitted against SALSA's
+  annotated body pose (cross-fitted, out-of-fold) - not a from-scratch estimator.
+  Also: the per-box facing is keyed to a person by matching the box to the
+  nearest annotated position, so identity on this channel is annotation too.
+  Both SALSA parts are covered - the October run was cocktail-party-only, the
+  poster session's four cameras were detected and fused on 2026-12-26.
+  Cached here; this script spends nothing.
+
+GROUP MEMBERSHIP
+  o-space grouper   proxemix/groups.py detect_frame_clusters, shipped defaults
+                    (eps_m=1.10, method=ospace, build=divisive) - pure geometry+facing, no GT
+  learned grouper   proxemix/learned_groups.py pairwise classifier + divisive
+                    clustering, TRAINED ON ONE PART and applied to the other, so
+                    the groups it predicts on a part are out-of-sample. Its
+                    training labels are the other part's f-formation GT.
+  Neither reads the scored part's own f-formation annotation at prediction time.
+  Scored F1 (docs/salsa_grouping_validation.md s.28-33, cross-part, T=2/3):
+    o-space + posterior facing  0.485 | learned logreg 0.640 | learned hgb 0.610
+
+==============================================================================
+STAGE 1 - the ground-truth baseline (findings_report.md 2.2), recomputed here
+==============================================================================
+
+  salsa_cpp : 2306 GT group-samples
+    GT positions + GT f-formations     : b=0.459 (95% CI 0.424..0.493)  a=0.308  r^2=0.228  n=2306
+                                        b=1 test: z=-30.8  p=6.92e-208  -> REJECTED
+    one row per member-set (n=108)     : b=0.461 (95% CI 0.290..0.632)  a=0.340  r^2=0.208  n=108
+                                        b=1 test: z=-6.2  p=6.81e-10  -> REJECTED
+
+  salsa_ps : 2845 GT group-samples
+    GT positions + GT f-formations     : b=0.596 (95% CI 0.581..0.611)  a=0.249  r^2=0.681  n=2845
+                                        b=1 test: z=-52.9  p=<1e-300  -> REJECTED
+    one row per member-set (n=86)      : b=0.550 (95% CI 0.461..0.639)  a=0.270  r^2=0.636  n=86
+                                        b=1 test: z=-9.9  p=4.15e-23  -> REJECTED
+
+==============================================================================
+STAGE 2 - engine-derived GROUPS on annotated positions (o-space grouper)
+==============================================================================
+
+------------------------------------------------------------------------------
+salsa_ps (poster session) | facing=sam | facing known for 99.6% of person-frames
+------------------------------------------------------------------------------
+  o-space grouper detected 3164 groups of size>=2 over 645 frames
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2    1993     0.334
+          3     766     0.463
+          4     251     0.564
+          5     113     0.677
+          6      28     0.777
+          7      13     0.775
+    all detected group-samples         : b=0.797 (95% CI 0.770..0.824)  a=0.187  r^2=0.516  n=3164
+                                        b=1 test: z=-14.8  p=2.41e-49  -> REJECTED
+    first half of recording            : b=0.834 (95% CI 0.796..0.872)  a=0.177  r^2=0.543  n=1582
+                                        b=1 test: z=-8.6  p=6.4e-18  -> REJECTED
+    second half (holdout)              : b=0.759 (95% CI 0.721..0.796)  a=0.198  r^2=0.493  n=1582
+                                        b=1 test: z=-12.5  p=9.23e-36  -> REJECTED
+    one row per member-set (n=285)     : b=0.684 (95% CI 0.615..0.753)  a=0.214  r^2=0.572  n=285
+                                        b=1 test: z=-9.0  p=2.39e-19  -> REJECTED
+
+------------------------------------------------------------------------------
+salsa_ps (poster session) | facing=motion | facing known for 0.9% of person-frames
+------------------------------------------------------------------------------
+  o-space grouper detected 3064 groups of size>=2 over 645 frames
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     879     0.341
+          3     880     0.444
+          4     525     0.522
+          5     364     0.639
+          6     237     0.722
+          7      78     0.718
+          8      80     0.761
+          9      20     0.814
+         10       1     0.914
+    all detected group-samples         : b=0.660 (95% CI 0.644..0.676)  a=0.211  r^2=0.674  n=3064
+                                        b=1 test: z=-41.0  p=<1e-300  -> REJECTED
+    first half of recording            : b=0.722 (95% CI 0.697..0.747)  a=0.190  r^2=0.673  n=1536
+                                        b=1 test: z=-21.6  p=1.62e-103  -> REJECTED
+    second half (holdout)              : b=0.593 (95% CI 0.574..0.613)  a=0.236  r^2=0.698  n=1528
+                                        b=1 test: z=-40.7  p=<1e-300  -> REJECTED
+    one row per member-set (n=302)     : b=0.614 (95% CI 0.575..0.654)  a=0.217  r^2=0.757  n=302
+                                        b=1 test: z=-19.2  p=3.92e-82  -> REJECTED
+
+------------------------------------------------------------------------------
+salsa_cpp (cocktail party) | facing=sam | facing known for 96.5% of person-frames
+------------------------------------------------------------------------------
+  o-space grouper detected 2367 groups of size>=2 over 500 frames
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2    1586     0.366
+          3     599     0.498
+          4     134     0.563
+          5      40     0.626
+          6       8     0.666
+    all detected group-samples         : b=0.713 (95% CI 0.672..0.753)  a=0.217  r^2=0.331  n=2367
+                                        b=1 test: z=-13.8  p=2.98e-43  -> REJECTED
+    first half of recording            : b=0.781 (95% CI 0.719..0.844)  a=0.204  r^2=0.336  n=1187
+                                        b=1 test: z=-6.9  p=6.84e-12  -> REJECTED
+    second half (holdout)              : b=0.644 (95% CI 0.592..0.696)  a=0.231  r^2=0.330  n=1180
+                                        b=1 test: z=-13.3  p=1.66e-40  -> REJECTED
+    one row per member-set (n=283)     : b=0.614 (95% CI 0.550..0.677)  a=0.244  r^2=0.557  n=283
+                                        b=1 test: z=-11.9  p=2.11e-32  -> REJECTED
+
+------------------------------------------------------------------------------
+salsa_cpp (cocktail party) | facing=motion | facing known for 3.2% of person-frames
+------------------------------------------------------------------------------
+  o-space grouper detected 2271 groups of size>=2 over 500 frames
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     743     0.380
+          3     718     0.501
+          4     334     0.573
+          5     194     0.662
+          6     135     0.714
+          7      76     0.766
+          8      34     0.797
+          9      25     0.841
+         10       7     0.892
+         12       2     0.997
+         14       3     1.274
+    all detected group-samples         : b=0.584 (95% CI 0.567..0.602)  a=0.253  r^2=0.656  n=2271
+                                        b=1 test: z=-46.8  p=<1e-300  -> REJECTED
+    first half of recording            : b=0.592 (95% CI 0.566..0.618)  a=0.254  r^2=0.637  n=1138
+                                        b=1 test: z=-30.8  p=4.74e-208  -> REJECTED
+    second half (holdout)              : b=0.583 (95% CI 0.560..0.606)  a=0.249  r^2=0.679  n=1133
+                                        b=1 test: z=-35.0  p=2.35e-268  -> REJECTED
+    one row per member-set (n=438)     : b=0.590 (95% CI 0.557..0.623)  a=0.251  r^2=0.737  n=438
+                                        b=1 test: z=-24.3  p=6e-131  -> REJECTED
+
+==============================================================================
+STAGE 3 - engine-derived GROUPS from the LEARNED grouper (cross-part)
+==============================================================================
+
+------------------------------------------------------------------------------
+logreg | facing=sam | train=salsa_ps -> predict=salsa_cpp | tau_edge=0.15 tau_group=0.40
+------------------------------------------------------------------------------
+  2426 predicted groups of size>=2
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     609     0.420
+          3     847     0.545
+          4     620     0.622
+          5     288     0.709
+          6      54     0.742
+          7       8     0.767
+    all detected group-samples         : b=0.599 (95% CI 0.570..0.627)  a=0.269  r^2=0.416  n=2426
+                                        b=1 test: z=-27.9  p=4.71e-171  -> REJECTED
+    first half of recording            : b=0.618 (95% CI 0.577..0.659)  a=0.268  r^2=0.415  n=1217
+                                        b=1 test: z=-18.1  p=1.44e-73  -> REJECTED
+    second half (holdout)              : b=0.583 (95% CI 0.545..0.622)  a=0.269  r^2=0.424  n=1209
+                                        b=1 test: z=-21.3  p=1.38e-100  -> REJECTED
+    one row per member-set (n=503)     : b=0.507 (95% CI 0.450..0.565)  a=0.318  r^2=0.376  n=503
+                                        b=1 test: z=-16.9  p=7.36e-64  -> REJECTED
+
+------------------------------------------------------------------------------
+hgb | facing=sam | train=salsa_ps -> predict=salsa_cpp | tau_edge=0.60 tau_group=0.60
+------------------------------------------------------------------------------
+  2499 predicted groups of size>=2
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     925     0.415
+          3     951     0.536
+          4     484     0.624
+          5     127     0.703
+          6      12     0.689
+    all detected group-samples         : b=0.633 (95% CI 0.601..0.664)  a=0.258  r^2=0.387  n=2499
+                                        b=1 test: z=-23.0  p=2.07e-117  -> REJECTED
+    first half of recording            : b=0.663 (95% CI 0.620..0.707)  a=0.253  r^2=0.416  n=1253
+                                        b=1 test: z=-15.1  p=8.94e-52  -> REJECTED
+    second half (holdout)              : b=0.599 (95% CI 0.555..0.644)  a=0.263  r^2=0.357  n=1246
+                                        b=1 test: z=-17.6  p=4.85e-69  -> REJECTED
+    one row per member-set (n=444)     : b=0.494 (95% CI 0.430..0.558)  a=0.326  r^2=0.338  n=444
+                                        b=1 test: z=-15.4  p=1.73e-53  -> REJECTED
+
+------------------------------------------------------------------------------
+logreg | facing=sam | train=salsa_cpp -> predict=salsa_ps | tau_edge=0.15 tau_group=0.50
+------------------------------------------------------------------------------
+  3193 predicted groups of size>=2
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     732     0.370
+          3    1004     0.477
+          4     845     0.538
+          5     474     0.625
+          6     116     0.652
+          7      22     0.652
+    all detected group-samples         : b=0.567 (95% CI 0.547..0.587)  a=0.245  r^2=0.492  n=3193
+                                        b=1 test: z=-42.4  p=<1e-300  -> REJECTED
+    first half of recording            : b=0.577 (95% CI 0.546..0.607)  a=0.237  r^2=0.463  n=1602
+                                        b=1 test: z=-27.3  p=1.02e-163  -> REJECTED
+    second half (holdout)              : b=0.556 (95% CI 0.530..0.582)  a=0.254  r^2=0.529  n=1591
+                                        b=1 test: z=-33.7  p=1.66e-249  -> REJECTED
+    one row per member-set (n=349)     : b=0.491 (95% CI 0.437..0.545)  a=0.268  r^2=0.480  n=349
+                                        b=1 test: z=-18.5  p=1.35e-76  -> REJECTED
+
+------------------------------------------------------------------------------
+hgb | facing=sam | train=salsa_cpp -> predict=salsa_ps | tau_edge=0.40 tau_group=0.70
+------------------------------------------------------------------------------
+  3300 predicted groups of size>=2
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     983     0.367
+          3    1166     0.472
+          4     914     0.539
+          5     233     0.589
+          6       4     0.579
+    all detected group-samples         : b=0.569 (95% CI 0.547..0.591)  a=0.243  r^2=0.434  n=3300
+                                        b=1 test: z=-38.1  p=<1e-300  -> REJECTED
+    first half of recording            : b=0.564 (95% CI 0.531..0.598)  a=0.240  r^2=0.398  n=1652
+                                        b=1 test: z=-25.5  p=1.71e-143  -> REJECTED
+    second half (holdout)              : b=0.575 (95% CI 0.546..0.603)  a=0.246  r^2=0.480  n=1648
+                                        b=1 test: z=-28.8  p=6.72e-183  -> REJECTED
+    one row per member-set (n=338)     : b=0.435 (95% CI 0.372..0.497)  a=0.284  r^2=0.358  n=338
+                                        b=1 test: z=-17.8  p=6.99e-71  -> REJECTED
+
+------------------------------------------------------------------------------
+logreg | facing=motion | train=salsa_ps -> predict=salsa_cpp | tau_edge=0.60 tau_group=0.60
+------------------------------------------------------------------------------
+  2523 predicted groups of size>=2
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     973     0.382
+          3     854     0.520
+          4     585     0.607
+          5     103     0.714
+          6       8     0.717
+    all detected group-samples         : b=0.734 (95% CI 0.701..0.766)  a=0.221  r^2=0.435  n=2523
+                                        b=1 test: z=-16.0  p=1.22e-57  -> REJECTED
+    first half of recording            : b=0.751 (95% CI 0.705..0.798)  a=0.221  r^2=0.440  n=1262
+                                        b=1 test: z=-10.4  p=2.41e-25  -> REJECTED
+    second half (holdout)              : b=0.708 (95% CI 0.662..0.753)  a=0.223  r^2=0.426  n=1261
+                                        b=1 test: z=-12.6  p=1.91e-36  -> REJECTED
+    one row per member-set (n=374)     : b=0.608 (95% CI 0.534..0.682)  a=0.268  r^2=0.410  n=374
+                                        b=1 test: z=-10.4  p=3.18e-25  -> REJECTED
+
+------------------------------------------------------------------------------
+hgb | facing=motion | train=salsa_ps -> predict=salsa_cpp | tau_edge=0.50 tau_group=0.50
+------------------------------------------------------------------------------
+  2361 predicted groups of size>=2
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     753     0.407
+          3     747     0.538
+          4     591     0.619
+          5     244     0.702
+          6      26     0.731
+    all detected group-samples         : b=0.651 (95% CI 0.622..0.679)  a=0.250  r^2=0.461  n=2361
+                                        b=1 test: z=-24.1  p=1.65e-128  -> REJECTED
+    first half of recording            : b=0.613 (95% CI 0.573..0.653)  a=0.267  r^2=0.429  n=1184
+                                        b=1 test: z=-18.8  p=8.05e-79  -> REJECTED
+    second half (holdout)              : b=0.689 (95% CI 0.649..0.728)  a=0.234  r^2=0.497  n=1177
+                                        b=1 test: z=-15.4  p=1.27e-53  -> REJECTED
+    one row per member-set (n=429)     : b=0.538 (95% CI 0.482..0.594)  a=0.298  r^2=0.450  n=429
+                                        b=1 test: z=-16.0  p=6.4e-58  -> REJECTED
+
+------------------------------------------------------------------------------
+logreg | facing=motion | train=salsa_cpp -> predict=salsa_ps | tau_edge=0.15 tau_group=0.40
+------------------------------------------------------------------------------
+  3175 predicted groups of size>=2
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     743     0.355
+          3     907     0.469
+          4     898     0.522
+          5     506     0.588
+          6     115     0.610
+          7       6     0.639
+    all detected group-samples         : b=0.547 (95% CI 0.527..0.566)  a=0.243  r^2=0.489  n=3175
+                                        b=1 test: z=-45.6  p=<1e-300  -> REJECTED
+    first half of recording            : b=0.552 (95% CI 0.521..0.582)  a=0.234  r^2=0.439  n=1589
+                                        b=1 test: z=-28.7  p=1.45e-180  -> REJECTED
+    second half (holdout)              : b=0.543 (95% CI 0.519..0.568)  a=0.251  r^2=0.551  n=1586
+                                        b=1 test: z=-37.1  p=<1e-300  -> REJECTED
+    one row per member-set (n=257)     : b=0.488 (95% CI 0.431..0.544)  a=0.260  r^2=0.526  n=257
+                                        b=1 test: z=-17.7  p=5.1e-70  -> REJECTED
+
+------------------------------------------------------------------------------
+hgb | facing=motion | train=salsa_cpp -> predict=salsa_ps | tau_edge=0.50 tau_group=0.50
+------------------------------------------------------------------------------
+  3037 predicted groups of size>=2
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2     696     0.365
+          3     767     0.488
+          4    1059     0.538
+          5     444     0.556
+          6      71     0.575
+    all detected group-samples         : b=0.504 (95% CI 0.484..0.524)  a=0.260  r^2=0.441  n=3037
+                                        b=1 test: z=-48.1  p=<1e-300  -> REJECTED
+    first half of recording            : b=0.524 (95% CI 0.495..0.554)  a=0.249  r^2=0.445  n=1522
+                                        b=1 test: z=-31.7  p=3.18e-220  -> REJECTED
+    second half (holdout)              : b=0.493 (95% CI 0.466..0.521)  a=0.269  r^2=0.450  n=1515
+                                        b=1 test: z=-36.1  p=5.56e-286  -> REJECTED
+    one row per member-set (n=273)     : b=0.390 (95% CI 0.331..0.448)  a=0.296  r^2=0.386  n=273
+                                        b=1 test: z=-20.4  p=1.13e-92  -> REJECTED
+
+==============================================================================
+STAGE 4 - FULLY engine-derived: positions from the cached SAM boxes too
+==============================================================================
+Every channel here is the engine's own. Positions come from CAM1 person
+boxes inverted onto the floor plane by the calibrated camera model; grouping
+is the o-space grouper. No annotated position, identity or f-formation is
+read - the only annotation-derived input is the room's own footprint, used
+as a bound on where a floor point may land (an operator draws that zone).
+FACING IS ABSENT by necessity: the cached facing table is keyed to a person
+by matching each box to the nearest annotated position, so using it here
+would re-admit annotation through the back door. The grouper falls back to
+its distance-plus-transitivity path, which is what it does on any scene with
+no orientation channel.
+No member-set refit is possible: the detector's object ids carry no identity
+across frames, so there is no repeated 'same conversation' unit to collapse.
+
+  salsa_ps: 11028 person boxes -> 10184 inside the room footprint (+1 m) -> 10105 after 0.25 m world de-duplication; 15.7 people/frame detected against 18 participants
+
+------------------------------------------------------------------------------
+salsa_ps (poster session) | positions=ENGINE (CAM1 + camera model) | facing=none | groups=o-space grouper
+------------------------------------------------------------------------------
+  o-space grouper detected 2828 groups of size>=2 over 645 frames
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2    1198     0.358
+          3     807     0.485
+          4     530     0.570
+          5     246     0.646
+          6      27     0.736
+          7      12     0.809
+          8       7     0.890
+          9       1     0.881
+    all detected group-samples         : b=0.704 (95% CI 0.680..0.728)  a=0.214  r^2=0.537  n=2828
+                                        b=1 test: z=-24.0  p=1.37e-127  -> REJECTED
+    first half of recording            : b=0.721 (95% CI 0.683..0.758)  a=0.210  r^2=0.502  n=1416
+                                        b=1 test: z=-14.6  p=2.07e-48  -> REJECTED
+    second half (holdout)              : b=0.692 (95% CI 0.660..0.724)  a=0.217  r^2=0.560  n=1412
+                                        b=1 test: z=-18.9  p=1.23e-79  -> REJECTED
+  salsa_cpp: 8704 person boxes -> 7345 inside the room footprint (+1 m) -> 7330 after 0.25 m world de-duplication; 14.7 people/frame detected against 18 participants
+
+------------------------------------------------------------------------------
+salsa_cpp (cocktail party) | positions=ENGINE (CAM1 + camera model) | facing=none | groups=o-space grouper
+------------------------------------------------------------------------------
+  o-space grouper detected 2153 groups of size>=2 over 500 frames
+    o-space radius by DETECTED group size
+       size   n_obs    mean_m
+          2    1120     0.369
+          3     629     0.514
+          4     285     0.569
+          5      73     0.683
+          6      32     0.750
+          7      12     0.780
+          8       1     0.871
+          9       1     1.038
+    all detected group-samples         : b=0.697 (95% CI 0.668..0.726)  a=0.224  r^2=0.505  n=2153
+                                        b=1 test: z=-20.4  p=3.3e-92  -> REJECTED
+    first half of recording            : b=0.712 (95% CI 0.668..0.756)  a=0.228  r^2=0.485  n=1078
+                                        b=1 test: z=-12.9  p=4.33e-38  -> REJECTED
+    second half (holdout)              : b=0.698 (95% CI 0.660..0.737)  a=0.216  r^2=0.541  n=1075
+                                        b=1 test: z=-15.4  p=2.48e-53  -> REJECTED
+
+==============================================================================
+STAGE 5 - the comparison, the channel table, and the price of the gap
+==============================================================================
+
+EXPONENT b, all group-samples  (b, 95%% CI, and whether b=1 is rejected)
+  configuration                                      cocktail party (cpp)           poster session (ps)           
+  GT positions + GT f-formations (section 2.2)       0.459 (0.424..0.493) rej       0.596 (0.581..0.611) rej      
+  engine groups: learned logreg + engine facing      0.599 (0.570..0.627) rej       0.567 (0.547..0.587) rej      
+  engine groups: learned hgb + engine facing         0.633 (0.601..0.664) rej       0.569 (0.547..0.591) rej      
+  engine groups: o-space grouper + engine facing     0.713 (0.672..0.753) rej       0.797 (0.770..0.824) rej      
+  engine groups: o-space grouper, no facing channel  0.584 (0.567..0.602) rej       0.660 (0.644..0.676) rej      
+  engine groups: learned logreg, no facing channel   0.734 (0.701..0.766) rej       0.547 (0.527..0.566) rej      
+  FULL engine: engine positions + o-space grouper    0.697 (0.668..0.726) rej       0.704 (0.680..0.728) rej      
+
+EXPONENT b, one row per member-set (the independent unit)
+  configuration                                      cocktail party (cpp)           poster session (ps)           
+  GT positions + GT f-formations                     0.461 (0.290..0.632) rej       0.550 (0.461..0.639) rej      
+  learned logreg + engine facing                     0.507 (0.450..0.565) rej       0.491 (0.437..0.545) rej      
+  o-space grouper + engine facing                    0.614 (0.550..0.677) rej       0.684 (0.615..0.753) rej      
+
+CHANNEL PROVENANCE - what was engine-derived and what was ground truth
+  channel                headline reproduction              full-engine variant (stage 4)
+  positions              GROUND TRUTH (geometryGT)          ENGINE (SAM box -> camera model)
+  person identity        GROUND TRUTH (annotation ids)      none needed (per-frame only)
+  facing                 ENGINE-SENSED, GT-CALIBRATED       absent by necessity
+  group membership       ENGINE (grouper output)            ENGINE (grouper output)
+  grouper training       other part's f-formation GT        none (rule-based grouper)
+  the statistic itself   this script, same form as 2.2      this script, same form as 2.2
+
+PRICE OF CLOSING THE REMAINING GAP - reported, not spent
+  Unit cost from the 2026-12-26 poster-session run: $12.905 for 5,160 image
+  calls = 645 frames x 4 cameras x 2 concepts -> $0.0025 per call.
+  (a) Multi-camera engine positions at the annotated timestamps: $0.00. All
+      four cameras' detections at those frames are already cached; what is
+      missing is cross-camera association code, which is CPU work, not spend.
+  (b) Engine identity across time, which the learned grouper's velocity
+      features need: SALSA's 3 s stride is too coarse to track through, so
+      this means detecting denser frames. At 5 fps over both recordings
+      (1,497 s + 1,932 s = 3,429 s -> 17,145 frames) on four cameras and two
+      concepts: 137,160 calls x $0.0025 = $342.90. One camera only: $85.73.
+  (c) A tracker over the ALREADY CACHED 3 s detections, re-identifying people
+      by position continuity and appearance, is the cheap alternative to (b)
+      at $0.00 of API - unwritten, and a real research risk at a 3 s stride
+      in a milling crowd.
+  Nothing above was bought. This run's spend is $0.00.
+
+wrote engine_repro_scaling.png
+wrote engine_repro_fits.json

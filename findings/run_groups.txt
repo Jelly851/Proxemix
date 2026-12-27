@@ -1,0 +1,278 @@
+==============================================================================
+FAMILY 2 - SALSA group structure and proxemics
+==============================================================================
+
+------------------------------------------------------------------------------
+salsa_cpp : 2306 group-samples of size>=2 with all positions valid, 108 distinct member-sets
+------------------------------------------------------------------------------
+
+  mean nearest-neighbour distance inside group (m) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     812     0.888   [0.862, 0.915]
+      3    1039     0.777   [0.766, 0.789]
+      4     268     0.687   [0.673, 0.702]
+      5     135     0.649   [0.632, 0.667]
+      6      51     0.599   [0.581, 0.617]
+      7       1     0.731   [0.731, 0.731]
+
+  mean pairwise distance (m) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     812     0.888   [0.863, 0.915]
+      3    1039     0.926   [0.908, 0.946]
+      4     268     0.945   [0.920, 0.973]
+      5     135     1.019   [0.993, 1.044]
+      6      51     1.006   [0.986, 1.028]
+      7       1     1.394   [1.394, 1.394]
+
+  o-space radius = mean distance to centroid (m) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     812     0.444   [0.431, 0.457]
+      3    1039     0.535   [0.523, 0.547]
+      4     268     0.581   [0.566, 0.597]
+      5     135     0.657   [0.641, 0.674]
+      6      51     0.666   [0.653, 0.679]
+      7       1     0.900   [0.900, 0.900]
+
+  o-space area (m^2) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     812     0.734   [0.661, 0.817]
+      3    1039     1.019   [0.939, 1.110]
+      4     268     1.113   [1.043, 1.199]
+      5     135     1.387   [1.319, 1.457]
+      6      51     1.401   [1.347, 1.458]
+      7       1     2.546   [2.546, 2.546]
+
+  o-space area per member (m^2) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     812     0.367   [0.331, 0.410]
+      3    1039     0.340   [0.313, 0.369]
+      4     268     0.278   [0.261, 0.299]
+      5     135     0.277   [0.264, 0.291]
+      6      51     0.234   [0.225, 0.243]
+      7       1     0.364   [0.364, 0.364]
+
+  o-space circumference per member (m) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     812     1.395   [1.355, 1.438]
+      3    1039     1.120   [1.096, 1.146]
+      4     268     0.912   [0.890, 0.938]
+      5     135     0.826   [0.806, 0.847]
+      6      51     0.698   [0.684, 0.712]
+      7       1     0.808   [0.808, 0.808]
+  size vs mean_nn            : rho=-0.371  p_perm=0.0001  boot CI [-0.41, -0.33]  (n=2306)
+  size vs mean_pairwise      : rho=+0.242  p_perm=0.0001  boot CI [0.20, 0.28]  (n=2306)
+  size vs o_radius           : rho=+0.560  p_perm=0.0001  boot CI [0.53, 0.59]  (n=2306)
+  size vs o_area             : rho=+0.560  p_perm=0.0001  boot CI [0.53, 0.59]  (n=2306)
+  size vs area_per_member    : rho=-0.050  p_perm=0.0165  boot CI [-0.09, -0.01]  (n=2306)
+  size vs arc_per_member     : rho=-0.594  p_perm=0.0001  boot CI [-0.62, -0.56]  (n=2306)
+
+  power-law fit  o_radius = a * size^b  (log-log OLS)
+    all samples : b=0.459 (95% CI 0.424..0.493)  a=0.308  r^2=0.228  n=2306
+    first half  : b=0.482 (95% CI 0.431..0.533)  a=0.308  r^2=0.231  n=1155
+    second half : b=0.423 (95% CI 0.377..0.468)  a=0.312  r^2=0.224  n=1151
+    one row per member-set (n=108, the independent unit): b=0.461 (95% CI 0.290..0.632)  r^2=0.208
+
+  group episodes: 206 total, 194 uncensored
+   size  n_all  n_unc  med_all_s  med_unc_s   bootstrap CI (unc med)
+      2     91     85          9          9                  [6, 15]
+      3     66     62         14         12                  [9, 24]
+      4     32     32         10         10                  [6, 18]
+      5     13     11         15         15                  [6, 66]
+      6      3      3         63         63                  [3, 93]
+      7      1      1          9          9                      n/a
+  size vs episode duration (uncensored only): rho=+0.098 p_perm=0.1703 CI [-0.04, 0.24] n=194
+
+  per-sample membership change rate by size (3 s steps)
+   size        n  P(change)   E[joins]  E[leaves] bootstrap CI P(change)
+      2      860      0.102      0.105      0.027   [0.083, 0.123]
+      3     1085      0.057      0.025      0.035   [0.044, 0.072]
+      4      337      0.095      0.027      0.089   [0.065, 0.128]
+      5      163      0.080      0.018      0.098   [0.043, 0.123]
+      6       53      0.057      0.019      0.113   [0.000, 0.132]
+  size vs P(change): rho=-0.035 p_perm=0.0879 n=2501
+
+  geometric null for nearest-neighbour spacing (k points at random angles on a circle of the observed radius)
+   size   n_obs    obs_nn   null_nn     ratio  equal-sp
+      2     812     0.888     0.565     1.571     0.888
+      3    1039     0.777     0.495     1.594     0.926
+      4     268     0.687     0.420     1.654     0.821
+      5     135     0.649     0.390     1.665     0.773
+      6      51     0.599     0.332     1.801     0.666
+  size vs (observed / null) ratio: rho=+0.287 p_perm=0.0001 CI [0.25, 0.32] n=2305
+  -> a ratio with no trend means the raw mean_nn decline is geometry, not behaviour.
+
+  do members face the o-space centre?  (GT head pose vs bearing to centroid)
+   size        n     head dev     body dev head-to-NN dev
+      2     1624         33.6         36.6           33.6
+      3     3117         28.8         26.3           49.0
+      4     1072         25.3         19.9           51.6
+      5      675         31.1         23.7           70.5
+      6      306         24.7         15.9           70.8
+  all sizes: mean head deviation from centroid 29.5 deg [28.8, 30.2]; a uniform-random head direction would average 90.0 deg
+  size vs head deviation: rho=-0.046 p_perm=0.0002 n=6801
+  size vs body deviation: rho=-0.246
+  head points nearer the CENTROID than the nearest member in 70.1% of all cases, 81.8% among groups of 3+ (for a dyad the two bearings are identical, so dyads can never count and drag the all-sizes figure down)
+  mean head deviation among groups of 3+: 28.2 deg (n=5177)
+  (pose annotation step observed in this scenario: min non-zero diff 0.003 rad = 0.2 deg)
+
+  crowding control: non-members within 3 m of the group centroid, mean 9.34 (range 0-15)
+  size vs external crowding: rho=-0.076
+  size vs mean_nn          raw rho=-0.371  partial rho (crowding held)=-0.367
+  size vs o_radius         raw rho=+0.560  partial rho (crowding held)=+0.543
+  size vs area_per_member  raw rho=-0.050  partial rho (crowding held)=-0.058
+
+  solo time per person: mean 0.156 (boot CI [0.109, 0.206]) median 0.140 min 0.000 max 0.389
+
+------------------------------------------------------------------------------
+salsa_ps : 2845 group-samples of size>=2 with all positions valid, 86 distinct member-sets
+------------------------------------------------------------------------------
+
+  mean nearest-neighbour distance inside group (m) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     694     0.761   [0.746, 0.776]
+      3     618     0.733   [0.723, 0.743]
+      4     596     0.646   [0.640, 0.652]
+      5     356     0.625   [0.618, 0.632]
+      6     323     0.603   [0.595, 0.610]
+      7     232     0.567   [0.560, 0.574]
+      8      25     0.576   [0.566, 0.586]
+
+  mean pairwise distance (m) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     694     0.761   [0.746, 0.776]
+      3     618     0.889   [0.876, 0.902]
+      4     596     0.904   [0.896, 0.912]
+      5     356     1.073   [1.063, 1.083]
+      6     323     1.116   [1.102, 1.129]
+      7     232     1.129   [1.114, 1.145]
+      8      25     1.275   [1.255, 1.295]
+
+  o-space radius = mean distance to centroid (m) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     694     0.380   [0.373, 0.388]
+      3     618     0.509   [0.502, 0.516]
+      4     596     0.553   [0.547, 0.558]
+      5     356     0.687   [0.681, 0.694]
+      6     323     0.736   [0.727, 0.746]
+      7     232     0.753   [0.742, 0.764]
+      8      25     0.869   [0.850, 0.887]
+
+  o-space area (m^2) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     694     0.486   [0.464, 0.512]
+      3     618     0.840   [0.815, 0.868]
+      4     596     0.973   [0.954, 0.991]
+      5     356     1.497   [1.469, 1.526]
+      6     323     1.726   [1.684, 1.766]
+      7     232     1.804   [1.752, 1.858]
+      8      25     2.378   [2.276, 2.480]
+
+  o-space area per member (m^2) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     694     0.243   [0.232, 0.256]
+      3     618     0.280   [0.271, 0.289]
+      4     596     0.243   [0.239, 0.248]
+      5     356     0.299   [0.294, 0.305]
+      6     323     0.288   [0.281, 0.294]
+      7     232     0.258   [0.250, 0.265]
+      8      25     0.297   [0.285, 0.310]
+
+  o-space circumference per member (m) by group size
+   size   n_obs      mean       bootstrap 95% CI
+      2     694     1.195   [1.173, 1.219]
+      3     618     1.066   [1.051, 1.081]
+      4     596     0.868   [0.860, 0.876]
+      5     356     0.864   [0.856, 0.872]
+      6     323     0.771   [0.761, 0.781]
+      7     232     0.676   [0.666, 0.686]
+      8      25     0.682   [0.668, 0.696]
+  size vs mean_nn            : rho=-0.491  p_perm=0.0001  boot CI [-0.52, -0.46]  (n=2845)
+  size vs mean_pairwise      : rho=+0.685  p_perm=0.0001  boot CI [0.66, 0.71]  (n=2845)
+  size vs o_radius           : rho=+0.849  p_perm=0.0001  boot CI [0.84, 0.86]  (n=2845)
+  size vs o_area             : rho=+0.849  p_perm=0.0001  boot CI [0.84, 0.86]  (n=2845)
+  size vs area_per_member    : rho=+0.218  p_perm=0.0001  boot CI [0.18, 0.25]  (n=2845)
+  size vs arc_per_member     : rho=-0.731  p_perm=0.0001  boot CI [-0.75, -0.71]  (n=2845)
+
+  power-law fit  o_radius = a * size^b  (log-log OLS)
+    all samples : b=0.596 (95% CI 0.581..0.611)  a=0.249  r^2=0.681  n=2845
+    first half  : b=0.598 (95% CI 0.576..0.619)  a=0.247  r^2=0.674  n=1424
+    second half : b=0.596 (95% CI 0.575..0.617)  a=0.250  r^2=0.687  n=1421
+    one row per member-set (n=86, the independent unit): b=0.550 (95% CI 0.461..0.639)  r^2=0.636
+
+  group episodes: 129 total, 121 uncensored
+   size  n_all  n_unc  med_all_s  med_unc_s   bootstrap CI (unc med)
+      2     27     25         33         24                 [12, 69]
+      3     20     20         38         38                 [18, 68]
+      4     20     18         46         36                 [4, 137]
+      5     18     16         12         12                  [9, 36]
+      6     23     21         33         24                  [9, 54]
+      7     16     16         18         18                  [3, 75]
+      8      4      4          3          3                  [3, 66]
+  size vs episode duration (uncensored only): rho=-0.215 p_perm=0.0200 CI [-0.38, -0.04] n=121
+
+  per-sample membership change rate by size (3 s steps)
+   size        n  P(change)   E[joins]  E[leaves] bootstrap CI P(change)
+      2      694      0.037      0.092      0.009   [0.024, 0.052]
+      3      620      0.032      0.024      0.013   [0.019, 0.047]
+      4      615      0.031      0.018      0.021   [0.018, 0.046]
+      5      376      0.045      0.029      0.029   [0.027, 0.066]
+      6      328      0.067      0.067      0.040   [0.043, 0.095]
+      7      235      0.068      0.017      0.072   [0.038, 0.102]
+      8       25      0.160      0.240      0.280   [0.040, 0.320]
+  size vs P(change): rho=+0.058 p_perm=0.0017 n=2894
+
+  geometric null for nearest-neighbour spacing (k points at random angles on a circle of the observed radius)
+   size   n_obs    obs_nn   null_nn     ratio  equal-sp
+      2     694     0.761     0.484     1.573     0.761
+      3     618     0.733     0.471     1.561     0.881
+      4     596     0.646     0.399     1.624     0.781
+      5     356     0.625     0.407     1.544     0.808
+      6     323     0.603     0.369     1.641     0.736
+      7     232     0.567     0.326     1.746     0.653
+      8      25     0.576     0.332     1.741     0.665
+  size vs (observed / null) ratio: rho=+0.272 p_perm=0.0001 CI [0.24, 0.31] n=2844
+  -> a ratio with no trend means the raw mean_nn decline is geometry, not behaviour.
+
+  do members face the o-space centre?  (GT head pose vs bearing to centroid)
+   size        n     head dev     body dev head-to-NN dev
+      2     1388         30.0         34.0           30.0
+      3     1854         30.4         25.8           52.8
+      4     2384         37.5         33.5           64.5
+      5     1780         38.1         31.8           70.4
+      6     1938         38.5         31.9           71.1
+      7     1624         40.9         34.5           79.8
+      8      200         33.3         26.0           81.0
+  all sizes: mean head deviation from centroid 36.2 deg [35.7, 36.6]; a uniform-random head direction would average 90.0 deg
+  size vs head deviation: rho=+0.164 p_perm=0.0001 n=11180
+  size vs body deviation: rho=+0.052
+  head points nearer the CENTROID than the nearest member in 79.0% of all cases, 85.7% among groups of 3+ (for a dyad the two bearings are identical, so dyads can never count and drag the all-sizes figure down)
+  mean head deviation among groups of 3+: 37.0 deg (n=9792)
+  (pose annotation step observed in this scenario: min non-zero diff 0.003 rad = 0.2 deg)
+
+  crowding control: non-members within 3 m of the group centroid, mean 7.75 (range 2-16)
+  size vs external crowding: rho=-0.639
+  size vs mean_nn          raw rho=-0.491  partial rho (crowding held)=-0.563
+  size vs o_radius         raw rho=+0.849  partial rho (crowding held)=+0.749
+  size vs area_per_member  raw rho=+0.218  partial rho (crowding held)=-0.077
+
+  solo time per person: mean 0.014 (boot CI [0.009, 0.020]) median 0.012 min 0.000 max 0.042
+
+==============================================================================
+CROSS-SCENARIO COMPARISON
+==============================================================================
+  mean_nn          cpp mean 0.794  ps mean 0.678  diff -0.116  Mann-Whitney p=1.1e-107
+  o_radius         cpp mean 0.518  ps mean 0.558  diff +0.040  Mann-Whitney p=1.2e-37
+  area_per_member  cpp mean 0.336  ps mean 0.265  diff -0.071  Mann-Whitney p=1.2e-06
+  arc_per_member   cpp mean 1.166  ps mean 0.962  diff -0.204  Mann-Whitney p=1.5e-108
+
+  size-matched comparison (same group size, both scenarios):
+   size  cpp mean_nn   ps mean_nn       diff
+      2        0.888        0.761     -0.127
+      3        0.777        0.733     -0.044
+      4        0.687        0.646     -0.041
+      5        0.649        0.625     -0.024
+      6        0.599        0.603     +0.004
+
+wrote ospace_scaling.png
+
+wrote group_tests.csv, group_instances.csv

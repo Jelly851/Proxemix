@@ -1,0 +1,14 @@
+test,scenario,stat,value,p_perm,ci_lo,ci_hi,n,note
+speed_vs_density_r100,gc,spearman_rho,-0.3180439320168219,0.0004997501249375312,-0.3206862124359319,-0.31539670164021727,443726,partial on image row -0.0105
+speed_vs_density_r150,gc,spearman_rho,-0.3231975697145611,0.0004997501249375312,-0.325830095579755,-0.32056003217581486,443726,partial on image row +0.0063
+speed_vs_density_r200,gc,spearman_rho,-0.31385774567103375,0.0004997501249375312,-0.31650783478112915,-0.31120275738063063,443726,partial on image row +0.0188
+fundamental_diagram_log_slope_r150,gc,ols_slope,-7.028087598226746,nan,nan,nan,443726,see holdout print
+passerby_speed_vs_stationary_r100,gc,spearman_rho,-0.11080806108543162,0.0004997501249375312,nan,nan,433962,"partial row +0.0370, partial total-density -0.0043"
+passerby_speed_vs_stationary_r200,gc,spearman_rho,-0.15332062741130864,0.0004997501249375312,nan,nan,433962,"partial row +0.0024, partial total-density -0.0421"
+turning_vs_stationary_r100,gc,spearman_rho,0.03585854666694708,0.0004997501249375312,nan,nan,319163,partial on total density +0.0066; turning vs total density +0.1058
+"sensitivity_stationary[net/path<.25, step<8, dur>=200]",gc,partial_spearman,-0.004258763009581642,nan,nan,nan,433962,"speed raw -0.1108, turn raw +0.0359, turn partial +0.0066"
+"sensitivity_stationary[net/path<.40, step<12, dur>=100]",gc,partial_spearman,-0.03252509019744549,nan,nan,nan,418692,"speed raw -0.1522, turn raw +0.0495, turn partial +0.0151"
+"sensitivity_stationary[net/path<.15, step<5,  dur>=400]",gc,partial_spearman,0.007960987618977412,nan,nan,nan,440552,"speed raw -0.0913, turn raw +0.0283, turn partial +0.0024"
+"sensitivity_stationary[step<10 only, dur>=60]",gc,partial_spearman,-0.040533208176197384,nan,nan,nan,397437,"speed raw -0.1720, turn raw +0.0566, turn partial +0.0194"
+heading_axial_resultant,gc,R2,0.32984146118076074,nan,nan,nan,221674,dominant axis +0.0 deg
+heading_resultant_length,gc,R,0.04611856483636746,nan,nan,nan,221674,Rayleigh Z=471.5
