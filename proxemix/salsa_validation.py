@@ -474,15 +474,30 @@ def run_learned(args):
     print("grouping: proxemix.learned_groups — pairwise classifier + divisive "
           "probability clustering, trained on one SALSA part and scored on "
           "the other   [NON-DEFAULT - method=learned]")
+    if args.facing == "none":
+        raise ValueError(
+            "--method learned --facing none leaves facing_align_mean, "
+            "facing_align_min and facing_known_both all-NaN, and "
+            "HistGradientBoostingClassifier's bin-threshold search cannot "
+            "split a column with no distinct values. Use --facing motion: "
+            "the shipped keyless estimator knows a facing for under 4% of "
+            "SALSA person-frames, so it is the no-SAM baseline here (the "
+            "o-space path scores --facing none and --facing motion "
+            "identically).")
     print(f"facing source: {args.facing}"
           + ("   [UPPER BOUND - SALSA's own orientation annotation, not a "
-             "Proxemix capability]" if args.facing == "oracle" else "") + "\n")
+             "Proxemix capability]" if args.facing == "oracle" else "")
+          + (f"   [measured, from {args.sam_facing_csv}]"
+             if args.facing == "sam" else "") + "\n")
 
     parts_tracks, parts_gt = {}, {}
     for p in SALSA_PARTS:
         tracks = load_salsa_tracks(args.salsa_root, p)
         gt = load_salsa_fformations(args.salsa_root, p, min_cardinality=2)
-        tracks, facing_cov = add_facing_column(tracks, args.facing)
+        tracks, facing_cov = add_facing_column(
+            tracks, args.facing,
+            sam_facing=(load_sam_facing(args.sam_facing_csv, p)
+                        if args.facing == "sam" else None))
         tracks = learned_mod.prepare_tracks(tracks)
         parts_tracks[p] = tracks
         parts_gt[p] = gt

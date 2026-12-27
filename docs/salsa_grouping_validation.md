@@ -1269,3 +1269,280 @@ would reach only 0.577, so the missing input is not a better estimator but more 
 Section 18's "+0.17 F1, waiting on the API key" is now resolved into two distinct things: about
 +0.03 of it is reachable from one camera's faces, and the rest is reachable only by seeing the
 people one camera cannot.
+
+---
+
+# The learned grouper's rematch — measured 2026-12-25 and 2026-12-26
+
+**Everything above this line is the October and December runs; nothing in it has been
+edited.** Section 19.6 retired `--method learned` with a losing score — 0.521 against the
+hand-built detector's 0.551 — and attached one condition to that verdict: it "becomes worth
+re-running the day a real facing source (SAM keypoints) fills `facing_align_*`". The
+four-camera orientation posterior in [`salsa_fusion_validation.md`](salsa_fusion_validation.md)
+is that source. This section hands the identical channel to both groupers and the verdict
+reverses: **given the same measured orientation, the learned grouper scores 0.640 pooled
+where the rule-based o-space grouper scores 0.485, and beats every rule-based configuration
+ever measured on this data.** The October result was a verdict on a starved input, not on
+the method.
+
+## 28. What ran
+
+**The poster session was fetched, so for the first time both SALSA parts have a measured
+orientation channel.** Four synchronised views, `cam{1,2,3,4}_ps.avi`, by `gdown` from the
+per-file Drive links on <https://tev.fbk.eu/resources/salsa> — the cocktail-party IDs on that
+page are still byte-identical to the four recorded in `data/salsa/SOURCE.md`, which is the
+evidence that these files come from the same release. All four are mpeg4, 1024×768, 15 fps,
+29,001 frames, 1,933.40 s.
+
+Before the first paid call, the assumption the whole spend rested on was tested: the
+calibration files are per-camera, not per-part, so **did the cameras move between the two
+sessions?** Projecting every annotated floor position (at 1.7 m head height) through
+`SalsaCamera.project_floor` and counting how many land inside the frame says no — and says
+the poster session is the better-covered part:
+
+| annotated person-frames inside the frame | CAM1 | CAM2 | CAM3 | CAM4 |
+|---|---|---|---|---|
+| cocktail party (8,649) | 95.9% | 96.7% | **57.8%** | 99.9% |
+| **poster session (11,554)** | **99.2%** | **94.7%** | **99.8%** | **100.0%** |
+
+**5,160 image-endpoint calls, $12.905, every annotated moment on every camera.** 645 frames
+per camera at the canonical `frame = 3 + 45k` timestamps, two calls each (one "person" pass,
+one "face" pass), four cameras. $12.00 bought the first 600 moments on 2026-12-25; $0.905
+bought the last 45 on 2026-12-26 after the ceiling was raised, so **nothing falls back to the
+motion channel**. 65,743 boxes, zero outstanding calls.
+
+Per camera, poster session, all 645 moments — against the cocktail party's 66.3 / 69.0 /
+54.6 / 61.3%:
+
+| camera | annotated people matched | person boxes | face boxes | median angular error |
+|---|---|---|---|---|
+| CAM1 | 61.8% (7,139/11,554) | 11,028 | 5,709 | 42.1° |
+| CAM2 | 63.0% (7,276/11,554) | 11,334 | 7,365 | 40.1° |
+| CAM3 | **76.2%** (8,801/11,554) | 11,015 | 5,340 | 50.5° |
+| CAM4 | **79.5%** (9,184/11,554) | 10,613 | 3,339 | 40.3° |
+
+CAM3, the cocktail party's worst camera at 54.6%, is this part's second best at 76.2% —
+the pre-flight projection showing up in the measurement, which is the cross-check that both
+are right.
+
+**Both parts' posterior tables were rebuilt at matched settings, and the rebuild is also the
+reproduction check.** `outputs/salsa_multiview_facing.csv`, the committed cocktail-party
+table, is the `--min-cams-seen 3` variant — 757 of its 8,336 rows clear `groups.py`'s 0.3
+confidence gate, so handing it to a grouper supplies facing for 11.7% of person-frames, not
+96%. Pairing that with a fresh poster-session table at `min-cams-seen 0` would compare two
+different channels across the two parts, which is the one thing this comparison must not do.
+Both were therefore rebuilt from cached detections at identical settings (free), and the
+cocktail party re-derives **35.3° out-of-fold median error over 8,336 person-frames with the
+identical by-camera-count breakdown** (0 cams 33.6°, 1 cam 41.7°, 2 cams 33.5°, 3 cams 23.3°,
+4 cams 28.0°) — exactly the figures in `salsa_fusion_validation.md`.
+
+| the channel both groupers were given | cocktail party | poster session |
+|---|---|---|
+| person-frames covered | 8,336 / 8,649 = 96.5% | 11,508 / 11,554 = **99.6%** |
+| median angular error, out-of-fold | 35.3° | **31.5°** |
+| within 45° | 59.9% | 65.3% |
+| three cameras saw a face | 23.3° (n=710) | **22.0°** (n=984) |
+
+**Two defects in this harness were repaired first, both reproducing on the shipped CLI.**
+`run_learned` called `add_facing_column(tracks, args.facing)` while the o-space path called it
+as `add_facing_column(tracks, facing_mode, sam_facing=sam_facing)` — one missing keyword
+argument, and `--method learned --facing sam` had therefore never been able to run at all. And
+`--method learned --facing none` crashed inside `HistGradientBoostingClassifier`'s
+bin-threshold search, because with no facing columns `facing_align_mean`, `facing_align_min`
+and `facing_known_both` are all-NaN and the binner cannot split a column with no distinct
+values; it now exits with that explanation and names `--facing motion` as the no-SAM baseline.
+`--facing motion` is the right stand-in on this data anyway: it knows a facing for 0.9% (ps)
+and 3.2% (cpp) of person-frames, it is what section 19's 0.521 was measured with, and the
+o-space path scores `--facing none` and `--facing motion` identically (0.551 both, differing
+by one false positive).
+
+## 29. The result — same channel, same frames, both groupers
+
+Nothing was re-tuned. `eps_m`, the o-space thresholds and the learned grouper's
+`tau_edge`/`tau_group` sweep all sit at their shipped settings, and the taus are still chosen
+on the **training** part's own ground truth, never the test part's. The learned figures are
+**cross-part**: trained on one session, scored on the other, both directions, pooled — no
+model is ever scored on the part it trained on. The two pooled denominators are the same 5,406
+ground-truth groups (2,898 poster session + 2,508 cocktail party), so the two methods'
+pooled counts are directly comparable.
+
+| grouper, T = 2/3 | facing given | ps / ps→cpp | cpp / cpp→ps | **pooled F1** |
+|---|---|---|---|---|
+| **o-space** (shipped default) | `--facing none` | 0.555 | 0.546 | **0.551** |
+| o-space | `--facing motion` | 0.555 | 0.546 | **0.551** |
+| o-space | SAM posterior, full coverage | 0.422 | 0.564 | **0.485** |
+| o-space | SAM posterior, ≥2 cameras saw a face | 0.496 | 0.566 | **0.527** |
+| o-space | `--facing oracle` (upper bound, not a capability) | 0.705 | 0.741 | **0.721** |
+| learned, HGB | motion (≈ none) | 0.450 | 0.580 | **0.521** |
+| learned, logistic | motion (≈ none) | 0.482 | 0.532 | **0.509** |
+| learned, HGB | SAM posterior, full coverage | 0.592 | 0.624 | **0.610** |
+| **learned, logistic** | **SAM posterior, full coverage** | **0.595** | **0.677** | **0.640** |
+| learned, HGB | SAM posterior, ≥2 cameras | 0.525 | 0.624 | **0.579** |
+| learned, logistic | SAM posterior, ≥2 cameras | 0.557 | 0.550 | **0.553** |
+
+The head-to-head, with the counts: **learned logistic P=0.628 R=0.653 F1=0.640** (TP 3,529
+FP 2,090 FN 1,877) against **o-space P=0.480 R=0.491 F1=0.485** (TP 2,654 FP 2,877 FN 2,752)
+on the identical table. It also clears every standing rule-based number — the 0.551 shipped
+default, and the 0.575 single-variable swap from `salsa_fusion_validation.md`'s Experiment 4,
+which was cocktail-party-only and which the learned grouper beats on that same part (0.595)
+as well as pooled.
+
+**The direction of the effect is the finding, more than the level.** Give the two methods the
+same orientation channel and they move opposite ways: the learned grouper gains **+0.089**
+(HGB) to **+0.131** (logistic), the o-space grouper *loses* **0.066**. And they want opposite
+coverage. The learned grouper does best with the posterior at full coverage and worse when it
+is restricted to the confident rows (0.610 → 0.579, 0.640 → 0.553); o-space does the reverse
+(0.485 → 0.527). A classifier can weigh a noisy cue. A hard geometric gate has to either
+believe it or not.
+
+### 29.1 Section 19.5's open question, answered
+
+19.5 found `dist_m` carrying the whole decision at +0.389 permutation importance with the
+facing features at ≤ +0.001 — "a learned distance threshold with a crowding correction".
+Permutation ROC-AUC drop on the held-out part, HGB, averaged over both directions:
+
+| feature | motion facing | **SAM posterior facing** |
+|---|---|---|
+| `dist_m` | +0.389 | +0.393 |
+| `facing_align_mean` | **+0.000** | **+0.025** |
+| `local_crowding` | +0.027 | +0.018 |
+| `facing_align_min` | +0.000 | +0.003 |
+
+`facing_align_mean` goes from contributing nothing to being the second most important
+feature, past `local_crowding`. That description no longer holds.
+
+**One reversal worth naming rather than hiding: the logistic baseline now beats the
+gradient-boosted model** (0.640 against 0.610), having lost to it 0.509–0.521 on motion
+facing. That is consistent with the new signal being close to monotone in the label, but it
+is one comparison on one dataset with no tuning pass behind it, and should be read as "both
+learned models improved a great deal" rather than "linear wins".
+
+## 30. Why the same facing helps one grouper and hurts the other
+
+The poster session *loses* 0.133 of F1 when o-space is given the posterior, where the
+cocktail party gains 0.018. Three candidate causes were tested rather than guessed.
+
+* **It is not the estimator.** The poster-session channel is the better of the two on every
+  measure: signed circular bias −0.7° against −4.4°, concentration R 0.665 against 0.608,
+  median absolute error 31.5° against 35.3°, within-45° 65.3% against 59.9%, and a thinner
+  tail (2.8% against 3.9% of rows beyond 135°).
+* **It is not the room's F-formation geometry.** `--facing oracle` on the poster session
+  scores **0.705**, +0.150 over its no-facing 0.555. Perfect orientation helps this part a
+  great deal, so the o-space test is not structurally wrong for a poster session.
+* **It is group size** — the mechanism `salsa_fusion_validation.md`'s Experiment 5 named as a
+  correlation, now with a size distribution and a per-size recall curve behind it. Mean
+  ground-truth group size is **3.94 at the poster session against 2.99 at the cocktail
+  party**, and six-or-more-member groups are **590 of 2,898 (20.4%)** there against 56 of
+  2,508 (2.2%):
+
+  | group size | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 12 |
+  |---|---|---|---|---|---|---|---|---|
+  | cocktail party | 863 | 1,089 | 337 | 163 | 53 | 3 | — | — |
+  | poster session | 695 | 620 | 616 | 377 | 329 | 235 | 25 | 1 |
+
+### 30.1 The group-size evidence, directly
+
+Recall by true group size on the poster session, every row given the same k=0 posterior
+except the first:
+
+| true group size | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|
+| n (ground-truth groups) | 695 | 620 | 616 | 377 | 329 | 235 | 25 |
+| o-space, no facing | 0.21 | 0.91 | 0.61 | 0.59 | 0.71 | 0.43 | 0.48 |
+| o-space, SAM posterior | 0.44 | 0.84 | **0.36** | **0.37** | **0.19** | **0.11** | **0.04** |
+| learned HGB, SAM posterior | 0.44 | 0.94 | 0.83 | 0.67 | 0.57 | 0.39 | 0.00 |
+| **learned logistic, SAM posterior** | 0.42 | 0.94 | **0.86** | **0.81** | **0.67** | **0.56** | 0.12 |
+
+**This is the mechanism in one table.** Handing o-space the facing channel *raises* recall on
+pairs, 0.21 → 0.44 — which is exactly what orientation is supposed to do, and what section 23
+already found on the cocktail party — and *collapses* it on everything larger: six-person
+groups 0.71 → 0.19, seven-person 0.43 → 0.11. The o-space test must pass for every member
+before a group survives, so its failure probability compounds with cardinality, and at 31.5°
+median error a seven-person group is very unlikely to pass intact. The learned grouper, given
+the same channel, holds 0.67 and 0.56 there. The miss shapes agree: o-space on the poster
+session misses by 677 splits and 532 partials against 80 merges — it is tearing complete
+groups apart, not over-merging them.
+
+So the answer to "why does the same channel help one and hurt the other" is that **the harm
+is a property of the hard gate rather than of the angles, and it scales with group size.**
+The fix is to stop gating, which is what the learned grouper does and why it gains where
+o-space loses.
+
+## 31. How to reproduce this section
+
+Everything after the paid pass is free; detections are cached and `_load_done` skips every
+`(frame, concept)` already on disk, so a resumed run never re-spends.
+
+```bash
+# 1. the four poster-session videos, into the out-of-repo data root
+py -m gdown 1F-Q-t2UlGrK6GEl5Df0T72Sb_CxX60fg -O cam1_ps.avi
+py -m gdown 1_Vx1HO4UUBQMsBR8sk4LeiTUTZs4OB-4 -O cam2_ps.avi
+py -m gdown 1ZzGQH3CXFg6AbwkcMWkJYGTJ0qlldwRM -O cam3_ps.avi
+py -m gdown 1Kaviox0ZQHq0UYcIjkGIjp7z1fX7kNbh -O cam4_ps.avi
+
+# 2. 645 frames per camera at the annotated timestamps — free
+py -c "from proxemix import salsa_sam_facing as S; S.extract_frames(
+  '<data>/video/camN_ps.avi', '<data>/frames/camN_ps')"
+
+# 3. the paid pass — 1,290 calls per camera, $3.225 each, $12.90 for the 5,160
+#    calls that returned (two failed on the first pass and were re-bought: $12.905 spent)
+py -c "from proxemix import salsa_sam_facing as S, sam_video; S.detect(
+  frames_dir='<data>/frames/camN_ps',
+  out_path='scratch/_salsa_fusion/camN_ps_detections.jsonl',
+  max_usd=3.30, workers=6,
+  client_factory=lambda: sam_video.SamVideoClient(max_usd=3.30))"
+
+# 4. per-camera facing, the three fusion rules, the posterior — free
+py scratch/_ps_facing.py          # poster session
+py scratch/_both_posterior.py     # both parts' posterior at k=0 and k=2, matched settings
+
+# 5. the comparison itself — free
+py -m proxemix.salsa_validation --method ospace  --facing none   --parts both
+py -m proxemix.salsa_validation --method ospace  --facing motion --parts both
+py -m proxemix.salsa_validation --method ospace  --facing oracle --parts both
+py -m proxemix.salsa_validation --method ospace  --facing sam \
+   --sam-facing-csv scratch/_ps_fusion/salsa_both_posterior_k0.csv --parts both
+py -m proxemix.salsa_validation --method learned --facing motion --parts both
+py -m proxemix.salsa_validation --method learned --facing sam \
+   --sam-facing-csv scratch/_ps_fusion/salsa_both_posterior_k0.csv --parts both   # 0.640
+py -m proxemix.salsa_validation --method learned --facing sam \
+   --sam-facing-csv scratch/_ps_fusion/salsa_both_posterior_k2.csv --parts both
+```
+
+Swap `_k0` for `_k2` for the ≥2-cameras rows. The full run log, the spend arithmetic and the
+stage-by-stage record are in `scratch/_rematch_report.md` (gitignored, like all of
+`scratch/`).
+
+## 32. The caveats, stated plainly
+
+* **The facing channel's parameters are fitted against SALSA's annotated body pose.**
+  `facing_multiview` learns its visibility logistic and its von Mises bias and concentration
+  from the ground-truth orientation, cross-fitted so no row is scored by a model that saw it.
+  That is honest for measuring the channel, but the channel is not a from-scratch estimator.
+  **Both groupers receive the identical table, so the comparison between them is clean**; the
+  absolute level carries this caveat, exactly as `salsa_fusion_validation.md` already states
+  for the 0.564.
+* **Person identity still comes from the annotation**, as in every facing run since October.
+  What is scored is the orientation channel and the grouping decision, not cross-camera
+  association.
+* **No parameter was tuned.** Every threshold is the shipped one and the learned grouper's
+  taus are still swept on the training part's own ground truth. A tuning pass on the new
+  input is a different job and has not been run — which also means 0.640 is an untuned
+  number, not a best-effort one.
+* **One comparison, one dataset.** The logistic-vs-HGB reversal in particular is not a
+  general claim about either model.
+* **The shipped default is unchanged.** `py -m proxemix.salsa_validation` with no flags still
+  prints **F1 0.551** pooled, from the o-space grouper, and the κ agreement figures in
+  [`agreement_with_human_coders.md`](agreement_with_human_coders.md) are that grouper's and
+  are untouched. `--method learned --facing sam` is selectable, not default; whether it
+  should become the default is a separate decision and has not been taken.
+
+## 33. The one-line diagnosis, updated again
+
+**The bottleneck was the hard gate, not the channel.** Section 18 and section 27 both named
+orientation as the missing input and the o-space test as net-harmful at full coverage; give
+the same 96–99% coverage, 31–35° orientation to a learned pairwise classifier instead of a
+geometric gate and it is worth **+0.09 to +0.13 of F1**, taking cross-part grouping from
+0.521 to **0.640** — past every rule-based configuration ever measured on this data, whose
+best was 0.575. The learned grouper lost in October because it had no orientation to learn
+from. It was not a worse idea; it was a starved one.

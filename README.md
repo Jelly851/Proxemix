@@ -60,6 +60,28 @@ that always said "apart" would score 74% without looking. The bands those fall i
 "moderate" and "substantial" — are the Landis and Koch convention, which its own authors
 called arbitrary; it is quoted here as a convention, not a law.
 
+**Agreeing with a coding is one question; finding the groups is another.** Group-detection
+F1 under the F-formation literature's tolerant-match criterion, with the grouper **trained
+on one session and scored on the other, both directions pooled** — no number below was
+scored on data its model trained on.
+
+| grouper | orientation it was given | pooled F1 |
+|---|---|---|
+| rule-based o-space (the shipped default) | none, or motion-derived | 0.551 |
+| rule-based o-space | four-camera SAM posterior | 0.485 |
+| learned pairwise classifier | motion-derived | 0.521 *(0.509 logistic)* |
+| **learned pairwise classifier** | **four-camera SAM posterior** | **0.640** *(0.610 boosted)* |
+
+**The same orientation channel moves the two in opposite directions, and that is the
+finding.** A classifier can weigh a noisy angle; a hard geometric test has to believe it or
+not, and its failure probability compounds with group size — recall on six-person groups
+falls from 0.71 to 0.19 when the o-space test is given the channel, and holds at 0.67 for
+the classifier. The 0.640 is untuned, and it is **not the default**: `py -m
+proxemix.salsa_validation` with no flags still runs the rule-based grouper, and the κ
+figures above are that grouper's agreement with the human coding, unchanged by any of this.
+(That the cocktail party's κ and the rule-based F1 are both 0.551 is a coincidence of two
+different measures, not one number quoted twice.)
+
 Every interval on this page is bootstrapped over **frames or coded moments**, never over
 people, because the people in one frame are not independent observations.
 
@@ -119,7 +141,15 @@ py -m proxemix.gc_eval                                    # self-test, no key, n
 py -m proxemix.gc_eval plan --frames 90                   # what the run would cost
 py -m proxemix.gc_eval detect --frames 90 --arm grid2     # the paid pass
 py -m proxemix.gc_eval compare --frames 90 --arms baseline,grid2,grid4
+
+py -m proxemix.salsa_validation                                  # the 0.551 default grouper
+py -m proxemix.salsa_validation --method learned --facing sam    --sam-facing-csv "$FOUR_CAMERA_POSTERIOR" --parts both     # 0.640
 ```
+
+The four-camera orientation posterior that last line reads is built from cached SAM
+detections at no further cost; the whole chain, including the paid detection pass and what
+it cost, is in [`docs/salsa_grouping_validation.md`](docs/salsa_grouping_validation.md)
+§31.
 
 Detection and scoring are deliberately separate. `detect` spends money and caches every
 box; `score` reads the cache and costs nothing, so the matching rule, the strata and the
@@ -129,9 +159,11 @@ Full method and failure analysis:
 
 * [Grand Central validation](docs/grand_central_validation.md) — detection recall, the
   crowd-density collapse, and three ideas that were tested and died.
-* [SALSA grouping validation](docs/salsa_grouping_validation.md) — conversation groups.
-* [Four-camera fusion](docs/salsa_fusion_validation.md) — orientation coverage, and the
-  negative result that set the target for the next attempt.
+* [SALSA grouping validation](docs/salsa_grouping_validation.md) — conversation groups,
+  and the learned-versus-rule-based comparison the orientation channel made possible.
+* [Four-camera fusion](docs/salsa_fusion_validation.md) — orientation coverage, the
+  negative result that set the target, and the target turning out to belong to the
+  geometric test rather than to orientation.
 * [Agreement with human coders](docs/agreement_with_human_coders.md) — the same work
   restated for a reader who cares about measurement rather than engineering.
 
@@ -143,10 +175,13 @@ Full method and failure analysis:
   pedestrians — median track speed 38.9 px/s, only 13 of 12,675 tracks below 5 px/s — so
   people standing still are real and unlabelled. A detection with nothing under it is
   counted as a *surplus detection*, never as an error.
-* **Orientation is the open problem.** Fusing four camera views raises coverage from
-  66.3% to 96.4% of coded person-moments and cuts median angular error from 49.9° to
-  35.3°, and that is still not good enough to improve conversation grouping. A noise
-  sweep on the human-annotated pose puts the requirement at roughly 25°.
+* **Orientation is coarse, and what consumes it matters more than its accuracy.** Fusing
+  four camera views raises coverage from 66.3% to 96–99% of coded person-moments and cuts
+  median angular error from 49.9° to 31–35°. That is not good enough for the rule-based
+  grouper, whose geometric test scores *worse* when given it; it is enough for the learned
+  grouper, which gains +0.09 to +0.13 of F1 from the identical channel. The roughly 25°
+  requirement a noise sweep produced is a property of that geometric test, not of
+  orientation.
 * **Identity is supplied, not inferred, in the orientation work.** Those figures measure
   the orientation channel, not a complete multi-camera tracking system.
 * **One concourse, two rooms.** The crowd-density result should generalise because its

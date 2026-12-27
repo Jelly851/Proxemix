@@ -234,3 +234,51 @@ cannot be switched on and one that can.
 Coverage is solved, calibration is solved, and accuracy is the open problem at
 35° against a 25° requirement — and the requirement is now a measured number
 rather than a guess.
+
+---
+
+# Second addendum, 2026-12-26 — the channel measured on the other part, and what it turned out to be worth
+
+**Nothing above this line has been edited.** Two things happened after it was written: the
+poster-session video was fetched and detected, so the fusion now exists on **both** SALSA
+parts rather than the one with video; and the channel was handed to a learned grouper instead
+of the o-space gate. The second changes the conclusion above; the first does not change a
+single number in it.
+
+**The cocktail-party figures all reproduce.** Rebuilt from the cached detections at matched
+settings, the posterior re-derives 8,336 person-frames, **35.3° out-of-fold median error**,
+59.9% within 45°, and the identical by-camera-count breakdown (0 cams 33.6°, 1 cam 41.7°,
+2 cams 33.5°, 3 cams 23.3°, 4 cams 28.0°), scoring **0.564** at full coverage and **0.566** at
+≥2 cameras. Coverage is 8,336 / 8,649 = 96.5% of annotated person-frames, which is the 96.4%
+above to the nearest tenth of a point.
+
+The poster session, 645 coded moments on four cameras, 5,160 image calls, $12.905:
+
+| four-camera posterior | cocktail party | **poster session** |
+|---|---|---|
+| person-frames covered | 8,336 / 8,649 = 96.5% | **11,508 / 11,554 = 99.6%** |
+| median angular error, out-of-fold | 35.3° | **31.5°** |
+| within 45° | 59.9% | **65.3%** |
+| signed circular bias | −4.4° | **−0.7°** |
+| concentration R | 0.608 | **0.665** |
+| rows beyond 135° | 3.9% | **2.8%** |
+| three cameras saw a face | 23.3° (n = 710) | **22.0°** (n = 984) |
+
+The channel is *better* on the second part on every axis, and the "one camera seeing a face is
+the worst case" effect is present but much weaker (33.6° against 41.7°) — consistent with the
+poster session's better geometric coverage leaving fewer person-frames where a single noisy
+yaw is the only evidence. So the sensing result above replicates on an independent part.
+
+**What changed is the requirement, not the channel.** The noise sweep's "get below about 25°,
+and full-coverage facing is worth +0.10 of F1" was measured through `groups.py`'s o-space
+test, and it is a property of *that gate* rather than of orientation. Given this same
+posterior at 31–35°, the learned pairwise grouper in `proxemix/learned_groups.py` scores
+**0.640 pooled across both parts, cross-part**, against the o-space grouper's 0.485 on the
+identical table — past every rule-based configuration ever measured on this data, the 0.575
+single-variable swap above included. Facing is worth +0.09 to +0.13 of F1 to the classifier
+and −0.066 to the gate.
+
+So the line "accuracy is the open problem at 35° against a 25° requirement" should be read as:
+**35° is already enough, if what consumes the angle can weigh it instead of gating on it.**
+The full measurement, the group-size mechanism and the commands are in
+[`salsa_grouping_validation.md`](salsa_grouping_validation.md), sections 28–33.
