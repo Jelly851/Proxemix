@@ -201,7 +201,7 @@ Full method and failure analysis:
 
 ## Licence and credits
 
-The licence for this code is not yet chosen. Note that Proxemix *calls* Meta's SAM 3.1
+This code is released under the [MIT License](LICENSE). Note that Proxemix *calls* Meta's SAM 3.1
 rather than vendoring its code or weights; SAM 3 ships under Meta's bespoke SAM License
 of 19 November 2025, which is royalty-free and permits commercial use but carries
 pass-through and use restrictions.
